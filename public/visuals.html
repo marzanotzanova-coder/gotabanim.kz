@@ -158,6 +158,55 @@
 }
 </style>
 <link rel="stylesheet" href="teacher-theme.css?v=20261103-previews">
+<style id="visuals-redesign">
+/* ── Көрнекіліктер: redesign ── */
+.teacher-app .visuals-page{padding:28px 20px 80px}
+.teacher-app .visuals-header{max-width:1180px;margin:0 auto 18px;padding:30px 34px;border:0;border-radius:28px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 88% 0%,#7dd3fc55 0,transparent 38%),radial-gradient(circle at 0% 100%,#a78bfa55 0,transparent 40%),linear-gradient(120deg,#1d4ed8,#2563eb 45%,#0ea5e9);box-shadow:0 18px 44px #1d4ed833}
+.teacher-app .visuals-header:after{content:"";position:absolute;right:-50px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:#ffffff14}
+.teacher-app .visuals-header-info h1{color:#fff;font-size:34px;font-weight:900;letter-spacing:-.6px}
+.teacher-app .visuals-header-info p{color:#e0f2fe;font-size:15px;margin-top:6px}
+.vz-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.vz-stat{background:#ffffff26;border:1px solid #ffffff40;border-radius:100px;padding:6px 14px;font-size:13px;font-weight:700;color:#fff}
+.teacher-app .visuals-back{position:relative;z-index:1;align-self:flex-start;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
+.teacher-app .visuals-back:hover{background:#fff;color:#1d4ed8;border-color:#fff}
+.vz-nav{position:sticky;top:110px;z-index:50;max-width:1180px;margin:0 auto 22px;display:flex;gap:8px;overflow-x:auto;padding:10px 4px;scrollbar-width:none;
+  background:linear-gradient(#f6f9fdf0,#f6f9fde6);backdrop-filter:blur(8px)}
+.vz-nav::-webkit-scrollbar{display:none}
+.vz-chip{flex:none;border:1px solid #dbe5f3;background:#fff;color:#334a6b;border-radius:100px;padding:8px 15px;font:600 13px Inter,sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+.vz-chip:hover,.vz-chip.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 6px 16px #1d4ed833}
+.teacher-app .visuals-grid{max-width:1180px;grid-template-columns:repeat(3,1fr);gap:22px}
+.teacher-app .sticker-card{border:0;border-radius:24px;background:#fff;box-shadow:0 6px 26px #17365d0f;overflow:hidden;scroll-margin-top:170px;transition:box-shadow .25s,transform .25s}
+.teacher-app .sticker-card:hover{box-shadow:0 16px 40px #17365d1a}
+.teacher-app .sticker-card-header{padding:18px 22px 14px;border:0;flex-wrap:wrap;gap:8px}
+.teacher-app .sticker-card-header h2{font-size:18px;font-weight:800;color:#0f2547;letter-spacing:-.2px;display:flex;align-items:center;gap:10px}
+.teacher-app .sticker-card-header h2:before{content:"";flex:none;width:10px;height:26px;border-radius:6px;background:var(--vz-accent,linear-gradient(#2563eb,#0ea5e9))}
+.teacher-app .sticker-card-meta{background:#f1f5fb;color:#55708f;border-radius:100px;padding:5px 12px;font-weight:600}
+.teacher-app .visual-badge{border-radius:100px;padding:4px 10px;font-size:10.5px}
+/* tiles */
+.teacher-app .sticker-grid{gap:16px;padding:6px 22px 20px;background:none}
+.teacher-app .sticker-item{flex-direction:column;justify-content:flex-start;gap:10px;padding:14px 14px 12px;border:1px solid #e6edf6 !important;border-radius:18px;
+  background:linear-gradient(180deg,#f7faff,#eef4fc);transition:transform .25s,box-shadow .25s,border-color .25s}
+.teacher-app .sticker-item:hover{transform:translateY(-4px);box-shadow:0 14px 30px #1d4ed81f;border-color:#bfd3f2 !important}
+.teacher-app .sticker-item img{max-width:100%;width:100%;max-height:300px;aspect-ratio:var(--vz-ratio,3/4);object-fit:contain;border-radius:10px;filter:drop-shadow(0 6px 14px #0f254724)}
+.teacher-app .sticker-item:hover img{transform:scale(1.03)}
+.vz-cap{font-size:12.5px;font-weight:700;color:#29466f;line-height:1.3;text-align:center;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:relative;z-index:1}
+.teacher-app .sticker-overlay{inset:auto 10px 10px 10px;height:auto;background:none;opacity:0;transform:translateY(8px);transition:all .25s;justify-content:center}
+.teacher-app .sticker-item:hover .sticker-overlay{opacity:1;transform:none}
+.teacher-app .sticker-dl-btn{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;border-radius:100px;padding:9px 18px;font-size:12.5px;box-shadow:0 8px 18px #1d4ed84d}
+/* single-image cards (top row) */
+.teacher-app .sticker-card>.sticker-item{margin:4px 22px 22px;padding:22px}
+.teacher-app .sticker-card>.sticker-item img{max-width:230px}
+.teacher-app .sticker-card>.sticker-item .vz-cap{display:none}
+/* footer */
+.teacher-app .sticker-card-footer{display:flex;gap:10px;padding:4px 22px 22px;border:0}
+.teacher-app .sticker-card-footer .material-preview-button{flex:1;margin:0;border-radius:12px;font-weight:700;background:#f1f6fd;border-color:#dbe7f6}
+.teacher-app .btn-dl-set{flex:2;border-radius:12px;padding:12px;font-size:14px;box-shadow:0 8px 20px #1d4ed82e}
+@media(max-width:980px){.teacher-app .visuals-grid{grid-template-columns:repeat(2,1fr)}.teacher-app .sticker-grid{grid-template-columns:repeat(3,1fr) !important}}
+@media(max-width:600px){.teacher-app .visuals-grid{grid-template-columns:1fr 1fr;gap:12px}.teacher-app .sticker-card{border-radius:18px}.teacher-app .sticker-card-header{padding:12px 14px 8px}.teacher-app .sticker-card-header h2{font-size:15px}.teacher-app .sticker-card>.sticker-item{margin:0 10px 10px;padding:10px}.teacher-app .sticker-card>.sticker-item .sticker-dl-btn{padding:7px 12px;font-size:11.5px}.teacher-app .sticker-item img{max-height:220px}.teacher-app .visuals-header{padding:22px}.teacher-app .visuals-header-info h1{font-size:26px}
+  .teacher-app .sticker-grid{grid-template-columns:repeat(2,1fr) !important;gap:10px;padding:4px 14px 16px}.vz-nav{top:96px}.teacher-app .sticker-overlay{display:none}}
+</style>
+<script defer src="visuals-ui.js?v=20261129"></script>
 <script src="teacher-ui.js?v=20261102" defer></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -202,10 +251,13 @@
   <div class="visuals-header">
     <div class="visuals-header-info">
       <h1>Көрнекіліктер</h1>
-      <p>Математикалық анимациялар мен визуализациялар</p>
+      <p>Плакаттар, формула карточкалары, стикерлер — сабаққа және сынып безендіруге дайын</p>
+      <div class="vz-stats" id="vzStats"></div>
     </div>
     <a href="dashboard.html" class="visuals-back">← Артқа</a>
   </div>
+
+  <nav class="vz-nav" id="vzNav" aria-label="Бөлімдер"></nav>
 
   <div class="visuals-grid" id="visualsGrid">
 
