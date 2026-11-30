@@ -28,7 +28,7 @@
     if (d.length === 10) d = '7' + d;
     return /^7\d{10}$/.test(d) ? d : null;
   }
-  let rows = [], current = 'new', onlyFresh = true;
+  let rows = [], churn = [], current = 'new', onlyFresh = true;
 
   const panel = document.createElement('section');
   panel.className = 'admin-section admin-list-card'; panel.id = 'outreachPanel'; panel.hidden = true;
@@ -53,6 +53,7 @@
   <label style="font-weight:700;font-size:13px;color:#334155">Хабарлама мәтіні <span style="font-weight:500;color:#64748b">· {аты} — мұғалімнің аты, {күні} — жазылым бітетін күн</span></label>
   <textarea data-or-text></textarea>
   <div class="or-bar"><button type="button" class="btn-logout" data-or-reset>Бастапқы мәтін</button><label><input type="checkbox" data-or-fresh checked> Соңғы 14 күнде жазылмағандар ғана</label><span data-or-count></span></div>
+  <div data-or-churn></div>
   <div data-or-list></div>`;
   const $ = sel => panel.querySelector(sel);
 
@@ -65,8 +66,19 @@
     const seg = SEGMENTS.find(s => s.id === r.segment);
     return getTpl(seg).replaceAll('{аты}', (r.name || '').trim() || 'әріптес').replaceAll('{күні}', r.paid_until ? kkDate(r.paid_until) : '');
   }
+  // why teachers did not continue (one-question survey after the subscription ended)
+  function drawChurn() {
+    const box = $('[data-or-churn]');
+    if (current !== 'expired' || !churn.length) { box.innerHTML = ''; return; }
+    const counts = {}; churn.forEach(c => { counts[c.reason] = (counts[c.reason] || 0) + 1; });
+    const who = id => { const r = rows.find(x => x.user_id === id); return r ? (r.name || r.email) : ''; };
+    box.innerHTML = `<div style="border:1px solid #fde68a;background:#fffbeb;border-radius:14px;padding:14px 16px;margin-bottom:12px">
+      <div style="font-weight:800;color:#92400e;margin-bottom:8px">Неге жалғастырмады? · ${churn.length} жауап</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span style="background:#fff;border:1px solid #fde68a;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:700">${esc(k)} · ${v}</span>`).join('')}</div>
+      ${churn.filter(c => c.comment).slice(0, 8).map(c => `<div style="font-size:13px;color:#57534e;margin-top:4px">«${esc(c.comment)}» <span style="color:#a8a29e">— ${esc(who(c.user_id))}, ${day(c.created_at)}</span></div>`).join('')}</div>`;
+  }
   function draw() {
-    drawTabs();
+    drawTabs(); drawChurn();
     const seg = SEGMENTS.find(s => s.id === current);
     $('[data-or-text]').value = getTpl(seg);
     const list = segRows(current);
@@ -95,7 +107,9 @@
     $('[data-or-list]').innerHTML = '<p class="payment-note">Жүктелуде…</p>';
     const { data, error } = await sb.rpc('admin_outreach_list');
     if (error) { $('[data-or-list]').innerHTML = `<p class="payment-note">Қате: ${esc(error.message)}</p>`; return; }
-    rows = data || []; draw();
+    rows = data || [];
+    const fb = await sb.from('churn_feedback').select('user_id,reason,comment,created_at').order('created_at', { ascending: false }).limit(200);
+    churn = fb.data || []; draw();
   }
   $('[data-or-close]').onclick = () => { panel.hidden = true; };
   $('[data-or-text]').oninput = e => { try { localStorage.setItem(tplKey(current), e.target.value); } catch (_) {} };

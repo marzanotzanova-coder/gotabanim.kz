@@ -1,16 +1,23 @@
 // Subscription plans on every payment card: 1 month / 6 months / 1 year, plus a no-refund warning
 (function () {
-  const PLANS = [
+  const BASE = [
     { months: 1, price: 4990, label: '1 ай' },
     { months: 6, price: 25000, label: '6 ай' },
     { months: 12, price: 45000, label: '1 жыл', best: true }];
+  // a teacher who has (or had) a subscription renews: 6 months for 22 000 ₸, 1 month with 3 bonus days (the server marks the request and grants the bonus)
+  const RENEW = [
+    { months: 1, price: 4990, label: '1 ай', bonus: '+3 күн сыйлық' },
+    { months: 6, price: 22000, label: '6 ай', old: 25000 },
+    { months: 12, price: 45000, label: '1 жыл', best: true }];
+  let PLANS = BASE, renewal = false;
   const money = n => n.toLocaleString('ru-RU').replace(/ |,/g, ' ') + ' ₸';
   let chosen = PLANS[0];
   window.PAY_PLANS = PLANS;
   window.payPlan = () => chosen;
-  window.payPlanText = () => `Тариф: ${chosen.label} — ${money(chosen.price)}`;
+  window.payPlanText = () => `${renewal ? 'Жазылымды ұзарту. ' : ''}Тариф: ${chosen.label} — ${money(chosen.price)}${chosen.bonus ? ' (' + chosen.bonus + ')' : ''}`;
 
   const CSS = `@property --pp-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.pp-renew{margin:0 0 6px;text-align:center;font-size:12.5px;font-weight:800;color:#047857}.pp-tab s{display:block;font-size:10px;color:#94a3b8;font-weight:600}.pp-tab em{display:block;font-style:normal;font-size:10px;font-weight:900;color:#059669;margin-top:1px}
 .pp-warn{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;padding:0 36px;color:#dc2626;font-size:12px;font-weight:700;line-height:1.35;text-align:center}
 .pp-warn svg{width:14px;height:14px;flex-shrink:0}
 .pp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
@@ -72,7 +79,7 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
     document.querySelectorAll('.price-tag:not([data-pp]), .pay-wall-price:not([data-pp])').forEach(box => {
       const wall = box.classList.contains('pay-wall-price'), amt = wall ? 'pay-wall-amount' : 'price-amount';
       box.dataset.pp = wall ? 'wall' : 'tag';
-      box.insertAdjacentHTML('beforebegin', '<div class="pp-tabs">' + PLANS.map(p => `<button type="button" class="pp-tab" data-m="${p.months}">${p.best ? '<i>Тиімді</i>' : ''}<b>${p.label}</b><span>${money(p.price)}</span></button>`).join('') + '</div>');
+      box.insertAdjacentHTML('beforebegin', (renewal ? '<div class="pp-renew">🔁 Ұзартушыларға арнайы баға</div>' : '') + '<div class="pp-tabs">' + PLANS.map(p => `<button type="button" class="pp-tab" data-m="${p.months}">${p.best ? '<i>Тиімді</i>' : ''}<b>${p.label}</b>${p.old ? `<s>${money(p.old)}</s>` : ''}<span>${money(p.price)}</span>${p.bonus ? `<em>${p.bonus}</em>` : ''}</button>`).join('') + '</div>');
       box.innerHTML = `<div class="${amt} pp-amount"></div>`;
       box.previousElementSibling.addEventListener('click', e => { const t = e.target.closest('.pp-tab'); if (!t) return; chosen = PLANS.find(p => p.months === +t.dataset.m); paint(); });
       const card = box.closest('.modal-box, .pay-wall-box');
@@ -83,4 +90,17 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
     paint();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.mountPayPlans); else window.mountPayPlans();
+  // switch the cards to renewal prices for teachers who already had a subscription
+  window.GoTABSetRenewal = function (on) {
+    if (renewal === !!on) return;
+    renewal = !!on; PLANS = renewal ? RENEW : BASE; chosen = PLANS.find(p => p.months === chosen.months) || PLANS[0];
+    document.querySelectorAll('.pp-tabs, .pp-renew').forEach(el => el.remove());
+    document.querySelectorAll('[data-pp]').forEach(box => box.removeAttribute('data-pp'));
+    window.mountPayPlans();
+  };
+  (async () => {
+    if (new URLSearchParams(location.search).get('subject') === 'informatics') return;
+    for (let i = 0; i < 40 && !window.sb?.rpc; i++) await new Promise(r => setTimeout(r, 150));
+    try { const { data } = await sb.rpc('check_my_subscription'); const row = Array.isArray(data) ? data[0] : data; if (row?.is_paid) window.GoTABSetRenewal(true); } catch (_) {}
+  })();
 })();

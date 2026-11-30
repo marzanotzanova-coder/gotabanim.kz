@@ -723,13 +723,13 @@ async function loadPaymentRequests() {
       ? `<span style="padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700;background:rgba(99,102,241,.12);color:#818cf8;border:1px solid rgba(99,102,241,.25)">💻 Информатика</span>`
       : `<span style="padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700;background:rgba(26,86,219,.10);color:#60a5fa;border:1px solid rgba(26,86,219,.2)">📐 Математика</span>`;
     const btn = r.status === 'pending'
-      ? `<button class="btn-approve" onclick="openGrant('${r.user_id}','${r.subject||'math'}','${r.id}',${r.plan_months||1})">✓ Белсендіру</button>`
+      ? `<button class="btn-approve" onclick="openGrant('${r.user_id}','${r.subject||'math'}','${r.id}',${r.plan_months||1},${!!r.renewal})">✓ Белсендіру</button>`
       : '';
     return `<div class="pay-req-card ${r.status}">
       <div class="pay-req-info">
         <div class="pay-req-name">${r.user_name || '—'} ${subjBadge}</div>
         <div class="pay-req-email">${r.user_email || '—'}</div>
-        <div class="pay-req-plan">Таңдаған тарифі: ${planName(r.plan_months || 1)}</div>
+        <div class="pay-req-plan">${r.renewal ? '<b style="color:#047857">🔁 Ұзарту</b> · ' : ''}Таңдаған тарифі: ${planName(r.plan_months || 1, r.renewal)}</div>
         <div class="pay-req-date">${dt} · ${badge}</div>
       </div>
       ${btn}
@@ -740,18 +740,19 @@ async function loadPaymentRequests() {
 // open access for 1 month / 6 months / 1 year, matching the amount the teacher paid
 const PLANS = [[1, '1 ай', 4990], [6, '6 ай', 25000], [12, '1 жыл', 45000]];
 const fmt = n => n.toLocaleString('ru-RU').replace(/\u00a0|,/g, ' ') + ' ₸';
-const planName = m => { const p = PLANS.find(x => x[0] === m) || PLANS[0]; return p[1] + ' — ' + fmt(p[2]); };
+const RENEW_PLANS = [[1, '1 ай + 3 күн', 4990], [6, '6 ай', 22000], [12, '1 жыл', 45000]];
+const planName = (m, renewal = false) => { const list = renewal ? RENEW_PLANS : PLANS; const p = list.find(x => x[0] === m) || list[0]; return p[1] + ' — ' + fmt(p[2]); };
 let grantCtx = null;
-function openGrant(uid, subj, reqId = null, picked = 0) {
-  grantCtx = { uid, subj, reqId };
+function openGrant(uid, subj, reqId = null, picked = 0, renewal = false) {
+  grantCtx = { uid, subj, reqId, renewal };
   const u = allUsers.find(x => x.id === uid), who = u?.name || u?.email || 'Мұғалім';
   document.getElementById('grantSub').textContent = `${who} · ${subj === 'informatics' ? 'Информатика' : 'Математика'}. Төленген сомаға сәйкес мерзімді таңдаңыз.`;
-  document.getElementById('grantOpts').innerHTML = PLANS.map(([m, l, a]) => `<button class="grant-opt ${m === picked ? 'picked' : ''}" onclick="doGrant(${m})"><div>${l}${m === picked ? '<small>Мұғалім таңдаған</small>' : ''}</div><span>${fmt(a)}</span></button>`).join('');
+  document.getElementById('grantOpts').innerHTML = (renewal ? RENEW_PLANS : PLANS).map(([m, l, a]) => `<button class="grant-opt ${m === picked ? 'picked' : ''}" onclick="doGrant(${m})"><div>${l}${m === picked ? '<small>Мұғалім таңдаған</small>' : ''}</div><span>${fmt(a)}</span></button>`).join('');
   document.getElementById('grantModal').classList.add('open');
 }
 function closeGrant() { document.getElementById('grantModal').classList.remove('open'); grantCtx = null; }
 async function doGrant(months) {
-  if (!grantCtx || !confirm(`${planName(months)}: доступ ${PLANS.find(p => p[0] === months)[1]}ға ашылады. Растайсыз ба?`)) return;
+  if (!grantCtx || !confirm(`${grantCtx.renewal ? 'Ұзарту · ' : ''}${planName(months, grantCtx.renewal)}: доступ ${(grantCtx.renewal ? RENEW_PLANS : PLANS).find(p => p[0] === months)[1]}ға ашылады. Растайсыз ба?`)) return;
   const { uid, subj, reqId } = grantCtx;
   const { error } = reqId ? await sb.rpc('approve_payment_plan', { req_id: reqId, uid, months }) : await sb.rpc('grant_subscription', { uid, subj, months });
   if (error) { alert('Қате: ' + error.message); return; }
@@ -1388,6 +1389,6 @@ function replaceFile(lessonId, type) {
 <script src="math-bg.js"></script>
 <script src="payment-report.js?v=20261102"></script>
 <script src="video-download.js?v=20261112"></script><script src="animation-preview-maker.js?v=20261114-auto"></script><script src="animations.js?v=20261114-preview"></script>
-<script src="admin-outreach.js?v=20261130b"></script>
+<script src="admin-outreach.js?v=20261130c"></script>
 </body>
 </html>
