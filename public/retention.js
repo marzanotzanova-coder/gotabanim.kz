@@ -34,29 +34,33 @@
     nav ? nav.after(bar) : document.body.prepend(bar);
   }
   const REASONS = ['Бағасы қымбат', 'Керекті сабақ/сынып жоқ', 'Материал сапасы ұнамады', 'Уақытым болмады, кейін жалғастырамын', 'Басқа сайт/материал қолданамын', 'Басқа себеп'];
-  async function survey(user, until) {
-    const key = `gotab_churn_${user.id}_${until.toISOString().slice(0, 10)}`;
-    if (store.get(key)) return;
-    const { data } = await sb.from('churn_feedback').select('id').eq('paid_until', until.toISOString()).limit(1);
+  // for a teacher who signed up and never subscribed
+  const NEVER = ['Бағасы қымбат', 'Керекті сабақ/сынып жоқ', 'Тегін материал жеткілікті', 'Төлеу ыңғайсыз (Kaspi аударым)', 'Әлі қарап жүрмін, кейін жазыламын', 'Материал сапасы ұнамады', 'Басқа себеп'];
+  async function survey(user, until, kind = 'expired') {
+    const never = kind === 'never', list = never ? NEVER : REASONS;
+    const key = never ? `gotab_churn_never_${user.id}` : `gotab_churn_${user.id}_${until.toISOString().slice(0, 10)}`;
+    const asked = store.get(key);
+    if (asked === '1' || (asked && Date.now() - +asked < 14 * DAY)) return;
+    const { data } = never ? await sb.from('churn_feedback').select('id').eq('kind', 'never').limit(1) : await sb.from('churn_feedback').select('id').eq('paid_until', until.toISOString()).limit(1);
     if (data?.length) { store.set(key, '1'); return; }
     addCss();
     const m = document.createElement('div'); m.className = 'rt-modal';
-    m.innerHTML = `<div class="rt-box" role="dialog" aria-modal="true"><h3>Бір сұрақ 🙏</h3><p>Жазылымыңыз ${kkDate(until)} аяқталды. Неге жалғастырмадыңыз? Жауабыңыз сайтты жақсартуға көмектеседі.</p>
-      <div class="rt-opts">${REASONS.map((r, i) => `<label><input type="radio" name="rt" value="${i}"> ${r}</label>`).join('')}</div>
+    m.innerHTML = `<div class="rt-box" role="dialog" aria-modal="true"><h3>Бір сұрақ 🙏</h3><p>${never ? 'GoTAB-қа тіркелгеніңізге рахмет! Неге әлі жазылмадыңыз? Шын жауабыңыз сайтты сізге ыңғайлы етуге көмектеседі.' : `Жазылымыңыз ${kkDate(until)} аяқталды. Неге жалғастырмадыңыз? Жауабыңыз сайтты жақсартуға көмектеседі.`}</p>
+      <div class="rt-opts">${list.map((r, i) => `<label><input type="radio" name="rt" value="${i}"> ${r}</label>`).join('')}</div>
       <textarea maxlength="1000" placeholder="Қаласаңыз, толығырақ жазыңыз (міндетті емес)"></textarea>
       <div class="rt-act"><button type="button" class="no">Кейін</button><button type="button" class="go" disabled>Жіберу</button></div></div>`;
     const go = m.querySelector('.go');
     m.querySelectorAll('input').forEach(i => i.onchange = () => { go.disabled = false; });
-    m.querySelector('.no').onclick = () => { store.set(key, 'later'); m.remove(); };
+    m.querySelector('.no').onclick = () => { store.set(key, String(Date.now())); m.remove(); };
     go.onclick = async () => {
       go.disabled = true;
-      const reason = REASONS[+m.querySelector('input:checked').value];
-      const { error } = await sb.from('churn_feedback').insert({ reason, comment: m.querySelector('textarea').value.trim(), paid_until: until.toISOString() });
+      const reason = list[+m.querySelector('input:checked').value];
+      const { error } = await sb.from('churn_feedback').insert({ reason, kind, comment: m.querySelector('textarea').value.trim(), paid_until: never ? null : until.toISOString() });
       if (error) { go.disabled = false; alert('Жіберілмеді. Қайта көріңіз.'); return; }
       store.set(key, '1');
-      m.querySelector('.rt-box').innerHTML = `<h3>Рахмет! 💙</h3><p>Жауабыңыз жетті. Қайта жалғастырғыңыз келсе — ұзартушыларға арнайы баға: <b>6 ай 22 000 ₸</b> немесе <b>1 ай + 3 күн сыйлық</b>.</p><div class="rt-act"><button type="button" class="no">Жабу</button><button type="button" class="go">Жазылымды жаңарту</button></div>`;
+      m.querySelector('.rt-box').innerHTML = `<h3>Рахмет! 💙</h3><p>${never ? 'Жауабыңыз жетті. Басты беттегі «🎁 Тегін сабақты» толық жүктеп, сынап көріңіз. Сұрағыңыз болса, WhatsApp-қа жазыңыз.' : 'Жауабыңыз жетті. Қайта жалғастырғыңыз келсе — ұзартушыларға арнайы баға: <b>6 ай 22 000 ₸</b> немесе <b>1 ай + 3 күн сыйлық</b>.'}</p><div class="rt-act"><button type="button" class="no">Жабу</button>${never ? '' : '<button type="button" class="go">Жазылымды жаңарту</button>'}</div>`;
       m.querySelector('.no').onclick = () => m.remove();
-      m.querySelector('.go').onclick = () => { m.remove(); renew(); };
+      const again = m.querySelector('.go'); if (again) again.onclick = () => { m.remove(); renew(); };
     };
     document.body.append(m);
   }
@@ -69,7 +73,14 @@
     if (!user || user.email === window.ADMIN_EMAIL) return;
     const { data, error } = await sb.rpc('check_my_subscription');
     const row = Array.isArray(data) ? data[0] : data;
-    if (error || !row?.is_paid || !row.paid_until) return;
+    if (error) return;
+    // signed up 2+ days ago and never subscribed: ask once why (again after 14 days if put off)
+    if (!row?.is_paid) {
+      const since = Date.now() - new Date(user.created_at || 0);
+      if (page === 'dashboard.html' && since > 2 * DAY) survey(user, new Date(), 'never');
+      return;
+    }
+    if (!row.paid_until) return;
     const until = new Date(row.paid_until), left = until - Date.now();
     if (left > 0 && left <= 5 * DAY) banner(until);
     // the question is asked once, on the main page, within 60 days after the end
