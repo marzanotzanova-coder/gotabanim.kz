@@ -75,7 +75,8 @@
         ${prev ? `<a class="wk-prev" href="${href(prev)}">Алдыңғы: ${prev.lesson_num}-сабақ · ${esc(prev.title)}</a>` : ''}</div>`;
     });
     box.querySelector('.wk-top p').textContent = fresh ? `Осы аптадағы сабақтарыңыз дайын ✓ · ${fresh} жаңа сабақ` : 'Сыныптарыңыздың соңғы сабақтары — КТЖ бойынша';
-    box.insertAdjacentHTML('beforeend', `<div class="wk-grid">${cards.join('')}</div>`);
+    box.insertAdjacentHTML('beforeend', `<div class="wk-grid">${cards.join('')}</div><div class="wk-req" style="margin-top:14px"></div>`);
+    window.GoTABRequestButton?.(box.querySelector('.wk-req'), mine[0] ? { grade: mine[0].grade, subject: mine[0].subject } : {});
     document.getElementById('cabNew')?.setAttribute('hidden', '');
   }
   window.GoTABMyWeek = async function (u) {

@@ -568,6 +568,7 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
     <button type="button" id="catalogRetry" onclick="location.reload()">Қайта жүктеу</button>
   </div>
   <div class="topic-grid" id="topicGrid"></div>
+  <div id="lrSlot" style="display:flex;justify-content:center;margin:18px 0 4px"></div>
   <div class="lesson-bar" id="lessonBar">
     <button type="button" class="lb-back" id="lbBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Барлық сабақтар</button>
     <h2 id="lbTitle"></h2>
@@ -668,7 +669,7 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
 <script src="content-load.js?v=20261104-fast"></script>
 <script src="supabase.js"></script>
 <script src="qmj-preview.js?v=20261112-free"></script>
-<script src="supabase-client.js?v=20261117-paid"></script><script defer src="retention.js?v=20261130"></script>
+<script src="supabase-client.js?v=20261117-paid"></script><script defer src="retention.js?v=20261130"></script><script defer src="lesson-request.js?v=20261130"></script>
 <script src="free-lessons.js?v=20261130"></script>
 <script src="lesson-extras.js?v=20261114-emn"></script>
 <script>
@@ -708,6 +709,7 @@ function changeSubject() {
   window.location.href = `content.html?grade=${grade}&subject=${document.getElementById('subjectSel').value}`;
 }
 initSwitcher();
+document.addEventListener('DOMContentLoaded', () => { if (subject !== 'informatics') window.GoTABRequestButton?.(document.getElementById('lrSlot'), { grade, subject }); });
 
 let userIsPaid = false;
 // the lessons listed in free-lessons.js are free to look at: slides and ҚМЖ with the GoTAB watermark, the first 15 s of the animation with sound (no watermark on the video); downloads need a subscription
