@@ -74,10 +74,15 @@
     const { data, error } = await sb.rpc('check_my_subscription');
     const row = Array.isArray(data) ? data[0] : data;
     if (error) return;
-    // signed up 2+ days ago and never subscribed: ask once why (again after 14 days if put off)
+    // signed up and never subscribed: ask why while they are looking around, after about a minute on the site
+    // (the time adds up across pages; asked once, again after 14 days if put off)
     if (!row?.is_paid) {
-      const since = Date.now() - new Date(user.created_at || 0);
-      if (page === 'dashboard.html' && since > 2 * DAY) survey(user, new Date(), 'never');
+      const tkey = `gotab_browse_${user.id}`, NEED = 60;
+      const tick = setInterval(() => {
+        if (document.hidden || document.querySelector('.rt-modal, .modal.open, .gift-modal, .lr-modal')) return;
+        const t = (+store.get(tkey) || 0) + 5; store.set(tkey, String(t));
+        if (t >= NEED) { clearInterval(tick); survey(user, new Date(), 'never'); }
+      }, 5000);
       return;
     }
     if (!row.paid_until) return;
