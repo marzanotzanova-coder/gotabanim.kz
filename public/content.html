@@ -76,7 +76,15 @@
 .lb-free{display:none;letter-spacing:0;font-size:13px;padding:7px 14px}
 body.is-paid .topic-free,body.is-paid .lb-free{display:none!important}
 /* free lesson for teachers without a subscription: view only, no download buttons at all */
-body:not(.is-paid) .free-lesson :is([data-dl-ppt],[data-dl-qmj],[data-dl-vid],[data-dl-all],.slide-dl-hint,.extras-card){display:none!important}
+body:not(.is-paid) .free-lesson :is(.slide-dl-hint,.extras-card){display:none!important}
+/* the one lesson a teacher without a subscription downloads for free */
+.gift-mark{display:none;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#10b981,#06b6d4);box-shadow:0 6px 16px rgba(16,185,129,.35)}
+body:not(.is-paid) .gift-lesson .gift-mark{display:inline-flex}
+.gift-modal{position:fixed;inset:0;z-index:10002;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.gift-box{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:28px 26px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.3);font-family:Inter,sans-serif}
+.gift-box .gi{font-size:44px}.gift-box h3{font-size:20px;font-weight:900;color:#0f172a;margin:8px 0}.gift-box p{font-size:14.5px;line-height:1.55;color:#475569}
+.gift-box b{color:#0f172a}.gift-actions{display:flex;gap:10px;margin-top:20px}.gift-actions button{flex:1;padding:12px;border-radius:12px;font:800 14px Inter,sans-serif;cursor:pointer;border:1px solid #dbe5f3;background:#f4f7fb;color:#334155}
+.gift-actions .go{border:0;background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff}
 body.lesson-open:not(.is-paid) .lb-free.on{display:inline-flex}
 .topic-card:focus-visible{outline:3px solid rgba(26,86,219,.35);outline-offset:2px}
 .topic-star{position:absolute;top:10px;right:10px;z-index:3;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#94a3b8;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.18);transition:transform .15s,color .15s}
@@ -705,6 +713,43 @@ let userIsPaid = false;
 // the lessons listed in free-lessons.js are free to look at: slides and ҚМЖ with the GoTAB watermark, the first 15 s of the animation with sound (no watermark on the video); downloads need a subscription
 const isFreeLesson = lesson => !!lesson && window.isGotabFreeLesson?.(subject, grade, Number(lesson.lesson_num));
 const FREE_VIDEO_SECONDS = 15;
+// one lesson per teacher without a subscription downloads in full: presentation, ҚМЖ, animation
+let myFreeUnlock = null;
+const canDownload = lesson => userIsPaid || (!!lesson?.id && lesson.id === myFreeUnlock);
+async function loadFreeUnlock() {
+  try { const { data } = await sb.from('free_unlocks').select('material_id').maybeSingle(); myFreeUnlock = data?.material_id || null; } catch (_) {}
+  markGiftLesson();
+}
+function markGiftLesson() {
+  document.querySelectorAll('.lesson-unit').forEach(el => el.classList.toggle('gift-lesson', !!myFreeUnlock && el.dataset.materialId === myFreeUnlock));
+  const text = document.getElementById('payBarText');
+  if (!text || userIsPaid || subject === 'informatics') return;
+  text.textContent = myFreeUnlock ? '🎁 Тегін сабағыңыз алынды. Барлық сабақты жүктеу үшін жазылыңыз' : '🎁 Кез келген бір сабақты толық тегін жүктей аласыз: презентация, ҚМЖ, анимация';
+}
+function giftConfirm(lesson) {
+  return new Promise(done => {
+    const m = document.createElement('div'); m.className = 'gift-modal';
+    m.innerHTML = `<div class="gift-box" role="dialog" aria-modal="true"><div class="gi">🎁</div><h3>Осы сабақты тегін алайық па?</h3>
+      <p>Әр мұғалімге <b>бір сабақ</b> толығымен тегін беріледі: презентация, ҚМЖ және анимация.</p>
+      <p style="margin-top:8px"><b>${String(lesson.lesson_num)}-сабақ.</b> ${(lesson.title || '').replace(/[<>&]/g, '')}</p>
+      <p style="margin-top:8px;font-size:13px">Таңдағаннан кейін басқа сабаққа ауыстыру мүмкін емес.</p>
+      <div class="gift-actions"><button type="button" class="no">Басқасын таңдаймын</button><button type="button" class="go">Иә, тегін жүктеймін</button></div></div>`;
+    const close = ok => { m.remove(); done(ok); };
+    m.querySelector('.no').onclick = () => close(false); m.querySelector('.go').onclick = () => close(true);
+    m.onclick = e => { if (e.target === m) close(false); };
+    document.body.append(m);
+  });
+}
+async function ensureDownload(lesson) {
+  if (canDownload(lesson)) return true;
+  if (subject === 'informatics' || !lesson?.id || myFreeUnlock) { GoTABPayGate(); return false; }
+  if (await GoTABRecheckPaid() === true) return true;
+  if (!await giftConfirm(lesson)) return false;
+  const { error } = await sb.from('free_unlocks').insert({ material_id: lesson.id });
+  if (error) { await loadFreeUnlock(); if (canDownload(lesson)) return true; GoTABPayGate(); return false; }
+  myFreeUnlock = lesson.id; markGiftLesson();
+  return true;
+}
 let currentUser = null;
 
 let catalogLoader;
@@ -744,6 +789,7 @@ async function checkContentAccess(user) {
   if (!userIsPaid && await GoTABRecheckPaid()) userIsPaid = true;
   document.getElementById('payBar').style.display = userIsPaid ? 'none' : 'flex';
   document.body.classList.toggle('is-paid', userIsPaid);
+  if (!userIsPaid) void loadFreeUnlock();
 }
 (async () => {
   const user = await GoTABLoad.deadline(() => requireAuth());
@@ -766,7 +812,7 @@ async function checkContentAccess(user) {
   catalogLoader = GoTABLoad.catalog({
     key: `gotab_catalog_v2_${user.id}_${grade}_${subject}`,
     storage,
-    fetchRows: signal => sb.from('materials').select('lesson_num,title,topic,ppt_url,ppt_thumb_url,qmj_url,qmj_thumb_url,video_url,slides_urls,extra_files,created_at')
+    fetchRows: signal => sb.from('materials').select('id,lesson_num,title,topic,ppt_url,ppt_thumb_url,qmj_url,qmj_thumb_url,video_url,slides_urls,extra_files,created_at')
       .eq('grade',grade).eq('subject',subject).order('lesson_num').abortSignal(signal),
     renderRows: mergeCatalog,
     status: catalogStatus
@@ -808,6 +854,7 @@ function mergeCatalog(sbMaterials) {
       ? sbRow.slides_urls : null;
     const slides = sbSlides || localSlides || (pptThumb ? [pptThumb] : []);
     return {
+      id: sbRow.id || null,
       lesson_num: num,
       title:  sbRow.title  || local.title  || '',
       topic:  sbRow.topic  || '',
@@ -987,7 +1034,7 @@ function render(overrideLessons) {
     const hasAnySrc  = hasPptSrc || hasQmjSrc || hasVidSrc || GoTABExtras.files(lesson.extra_files).length;
 
     return `
-    <div class="lesson-unit${isFreeLesson(lesson) ? ' free-lesson' : ''}" id="lesson-${lessonNum}" data-lesson-num="${lessonNum}">
+    <div class="lesson-unit${isFreeLesson(lesson) ? ' free-lesson' : ''}${lesson.id && lesson.id === myFreeUnlock ? ' gift-lesson' : ''}" id="lesson-${lessonNum}" data-lesson-num="${lessonNum}" data-material-id="${lesson.id || ''}">
       <div class="lu-cards">
 
         <!-- PRESENTATION -->
@@ -1030,6 +1077,7 @@ function render(overrideLessons) {
       </div>
 
       <div class="lesson-dl-footer">
+        <span class="gift-mark">🎁 Тегін сабағыңыз</span>
         <button class="cab-save" data-save-lesson>Сақтау</button>
         <button class="btn-dl-all" data-dl-all="${i}">⬇ ${lessonNum}-сабақты түгел жүктеу</button>
       </div>
@@ -1042,8 +1090,8 @@ function render(overrideLessons) {
   }
   GoTABLoad.visibleVideos(grid);
 
-  async function dlFile(url, btn, label, videoTitle) {
-    if (!userIsPaid) { GoTABPayGate(); return; }
+  async function dlFile(lesson, url, btn, label, videoTitle) {
+    if (!await ensureDownload(lesson)) return;
     if (videoTitle) {
       btn.disabled = true;
       try { await GoTABVideoDownload.save(url, videoTitle); }
@@ -1063,7 +1111,7 @@ function render(overrideLessons) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
       const lesson = lessons[parseInt(this.dataset.dlPpt)];
-      dlFile(lesson.ppt.src, this, 'Жүктелді');
+      dlFile(lesson, lesson.ppt.src, this, 'Жүктелді');
     });
   });
 
@@ -1073,15 +1121,15 @@ function render(overrideLessons) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
       const lesson = lessons[parseInt(this.dataset.dlQmj)];
-      dlFile(lesson.qmj.src, this, 'Жүктелді');
+      dlFile(lesson, lesson.qmj.src, this, 'Жүктелді');
     });
   });
 
   // Watch the animation with sound: subscribers in every lesson, everyone in the free lesson
   grid.querySelectorAll('[data-watch]').forEach(el => el.addEventListener('click', () => {
     const lesson = lessons[parseInt(el.dataset.watch)];
-    if (!userIsPaid && !isFreeLesson(lesson)) { GoTABPayGate(); return; }
-    openVideoPlayer(lesson.video.src, lesson.title, userIsPaid ? 0 : FREE_VIDEO_SECONDS);
+    if (!canDownload(lesson) && !isFreeLesson(lesson)) { GoTABPayGate(); return; }
+    openVideoPlayer(lesson.video.src, lesson.title, canDownload(lesson) ? 0 : FREE_VIDEO_SECONDS);
   }));
 
   // Video download
@@ -1090,7 +1138,7 @@ function render(overrideLessons) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
       const lesson = lessons[parseInt(this.dataset.dlVid)];
-      dlFile(lesson.video.src, this, 'Жүктеу басталды', lesson.title || 'GoTAB-анимация');
+      dlFile(lesson, lesson.video.src, this, 'Жүктеу басталды', lesson.title || 'GoTAB-анимация');
     });
   });
 
@@ -1101,14 +1149,14 @@ function render(overrideLessons) {
     el.addEventListener('click', async function(e) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
-      if (!userIsPaid) { GoTABPayGate(); return; }
       const lesson = lessons[parseInt(this.dataset.dlAll)];
+      if (!await ensureDownload(lesson)) return;
       const files = [
         lesson.ppt  && lesson.ppt.src,
         lesson.qmj  && lesson.qmj.src,
         lesson.video && lesson.video.src,
       ].filter(Boolean);
-      try {
+      if (userIsPaid) try {
         const extraLinks=await GoTABExtras.getUrls(lesson.extra_files);
         files.push(...extraLinks.map(f=>f.url));
       } catch(error) { alert(error.message); return; }
