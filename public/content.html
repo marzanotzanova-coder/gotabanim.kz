@@ -76,7 +76,7 @@
 .lb-free{display:none;letter-spacing:0;font-size:13px;padding:7px 14px}
 body.is-paid .topic-free,body.is-paid .lb-free{display:none!important}
 /* free lesson for teachers without a subscription: view only, no download buttons at all */
-body:not(.is-paid) .free-lesson :is(.slide-dl-hint,.extras-card){display:none!important}
+body:not(.is-paid) .free-lesson .extras-card{display:none!important}
 /* the one lesson a teacher without a subscription downloads for free */
 .gift-mark{display:none;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#10b981,#06b6d4);box-shadow:0 6px 16px rgba(16,185,129,.35)}
 body:not(.is-paid) .gift-lesson .gift-mark{display:inline-flex}
@@ -571,7 +571,7 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
   <div class="lesson-bar" id="lessonBar">
     <button type="button" class="lb-back" id="lbBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Барлық сабақтар</button>
     <h2 id="lbTitle"></h2>
-    <span class="lb-free" id="lbFree">Жаңа сабақ · тегін қарап көріңіз</span>
+    <span class="lb-free" id="lbFree">🎁 Тегін сабақ · толық жүктеуге болады</span>
     <button type="button" id="lbPrev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Алдыңғы</button>
     <button type="button" id="lbNext">Келесі<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
@@ -669,7 +669,7 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
 <script src="supabase.js"></script>
 <script src="qmj-preview.js?v=20261112-free"></script>
 <script src="supabase-client.js?v=20261117-paid"></script>
-<script src="free-lessons.js?v=20261125b"></script>
+<script src="free-lessons.js?v=20261130"></script>
 <script src="lesson-extras.js?v=20261114-emn"></script>
 <script>
 const GRADES_LABEL = {5:'5-сынып',6:'6-сынып',7:'7-сынып',8:'8-сынып',9:'9-сынып',10:'10-сынып',11:'11-сынып'};
@@ -713,42 +713,16 @@ let userIsPaid = false;
 // the lessons listed in free-lessons.js are free to look at: slides and ҚМЖ with the GoTAB watermark, the first 15 s of the animation with sound (no watermark on the video); downloads need a subscription
 const isFreeLesson = lesson => !!lesson && window.isGotabFreeLesson?.(subject, grade, Number(lesson.lesson_num));
 const FREE_VIDEO_SECONDS = 15;
-// one lesson per teacher without a subscription downloads in full: presentation, ҚМЖ, animation
-let myFreeUnlock = null;
-const canDownload = lesson => userIsPaid || (!!lesson?.id && lesson.id === myFreeUnlock);
-async function loadFreeUnlock() {
-  try { const { data } = await sb.from('free_unlocks').select('material_id').maybeSingle(); myFreeUnlock = data?.material_id || null; } catch (_) {}
-  markGiftLesson();
-}
+// the free lesson (free-lessons.js) downloads in full for everyone: presentation, ҚМЖ, animation
+const canDownload = lesson => userIsPaid || isFreeLesson(lesson);
 function markGiftLesson() {
-  document.querySelectorAll('.lesson-unit').forEach(el => el.classList.toggle('gift-lesson', !!myFreeUnlock && el.dataset.materialId === myFreeUnlock));
   const text = document.getElementById('payBarText');
   if (!text || userIsPaid || subject === 'informatics') return;
-  text.textContent = myFreeUnlock ? '🎁 Тегін сабағыңыз алынды. Барлық сабақты жүктеу үшін жазылыңыз' : '🎁 Кез келген бір сабақты толық тегін жүктей аласыз: презентация, ҚМЖ, анимация';
-}
-function giftConfirm(lesson) {
-  return new Promise(done => {
-    const m = document.createElement('div'); m.className = 'gift-modal';
-    m.innerHTML = `<div class="gift-box" role="dialog" aria-modal="true"><div class="gi">🎁</div><h3>Осы сабақты тегін алайық па?</h3>
-      <p>Әр мұғалімге <b>бір сабақ</b> толығымен тегін беріледі: презентация, ҚМЖ және анимация.</p>
-      <p style="margin-top:8px"><b>${String(lesson.lesson_num)}-сабақ.</b> ${(lesson.title || '').replace(/[<>&]/g, '')}</p>
-      <p style="margin-top:8px;font-size:13px">Таңдағаннан кейін басқа сабаққа ауыстыру мүмкін емес.</p>
-      <div class="gift-actions"><button type="button" class="no">Басқасын таңдаймын</button><button type="button" class="go">Иә, тегін жүктеймін</button></div></div>`;
-    const close = ok => { m.remove(); done(ok); };
-    m.querySelector('.no').onclick = () => close(false); m.querySelector('.go').onclick = () => close(true);
-    m.onclick = e => { if (e.target === m) close(false); };
-    document.body.append(m);
-  });
+  text.textContent = '🎁 Тегін сабақ: «ТЕГІН» белгісі бар сабақты толық жүктей аласыз. Қалғаны — жазылыммен';
 }
 async function ensureDownload(lesson) {
   if (canDownload(lesson)) return true;
-  if (subject === 'informatics' || !lesson?.id || myFreeUnlock) { GoTABPayGate(); return false; }
-  if (await GoTABRecheckPaid() === true) return true;
-  if (!await giftConfirm(lesson)) return false;
-  const { error } = await sb.from('free_unlocks').insert({ material_id: lesson.id });
-  if (error) { await loadFreeUnlock(); if (canDownload(lesson)) return true; GoTABPayGate(); return false; }
-  myFreeUnlock = lesson.id; markGiftLesson();
-  return true;
+  GoTABPayGate(); return false;
 }
 let currentUser = null;
 
@@ -789,7 +763,7 @@ async function checkContentAccess(user) {
   if (!userIsPaid && await GoTABRecheckPaid()) userIsPaid = true;
   document.getElementById('payBar').style.display = userIsPaid ? 'none' : 'flex';
   document.body.classList.toggle('is-paid', userIsPaid);
-  if (!userIsPaid) void loadFreeUnlock();
+  if (!userIsPaid) markGiftLesson();
 }
 (async () => {
   const user = await GoTABLoad.deadline(() => requireAuth());
@@ -1034,7 +1008,7 @@ function render(overrideLessons) {
     const hasAnySrc  = hasPptSrc || hasQmjSrc || hasVidSrc || GoTABExtras.files(lesson.extra_files).length;
 
     return `
-    <div class="lesson-unit${isFreeLesson(lesson) ? ' free-lesson' : ''}${lesson.id && lesson.id === myFreeUnlock ? ' gift-lesson' : ''}" id="lesson-${lessonNum}" data-lesson-num="${lessonNum}" data-material-id="${lesson.id || ''}">
+    <div class="lesson-unit${isFreeLesson(lesson) ? ' free-lesson' : ''}${isFreeLesson(lesson) ? ' gift-lesson' : ''}" id="lesson-${lessonNum}" data-lesson-num="${lessonNum}" data-material-id="${lesson.id || ''}">
       <div class="lu-cards">
 
         <!-- PRESENTATION -->
@@ -1077,7 +1051,7 @@ function render(overrideLessons) {
       </div>
 
       <div class="lesson-dl-footer">
-        <span class="gift-mark">🎁 Тегін сабағыңыз</span>
+        <span class="gift-mark">🎁 Тегін сабақ — толық жүктеуге болады</span>
         <button class="cab-save" data-save-lesson>Сақтау</button>
         <button class="btn-dl-all" data-dl-all="${i}">⬇ ${lessonNum}-сабақты түгел жүктеу</button>
       </div>
