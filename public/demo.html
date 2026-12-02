@@ -61,7 +61,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 /* video */
 .vbox{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .vbox video{width:100%;height:100%;display:block;background:#000}
-.vtime{position:absolute;left:12px;top:12px;background:rgba(15,23,42,.78);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;pointer-events:none}
+.vtime{position:absolute;left:12px;bottom:64px;background:rgba(15,23,42,.78);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;pointer-events:none}
 .vend{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,18,40,.82);backdrop-filter:blur(3px);padding:18px}
 .vend.on{display:flex}
 .vend .lockbox b{color:#fff}.vend .lockbox p{color:#cbd5e1}
@@ -140,7 +140,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
     <div class="hint">Сабақтағы жаңа тақырыпты түсіндіретін видео. Мұнда алғашқы 15 секунды ғана.</div>
     <div class="vbox">
       <video id="vid" playsinline controls controlslist="nodownload noplaybackrate" disablepictureinpicture preload="metadata"
-        src="https://eknjslyvcwtusbqvygxx.supabase.co/storage/v1/object/public/lesson-videos/grade11/lesson16/video_1795963725181.mp4#t=0,15"></video>
+        src="https://eknjslyvcwtusbqvygxx.supabase.co/storage/v1/object/public/lesson-videos/grade11/lesson16/video_1795963725181.mp4#t=4,19"></video>
       <span class="vtime" id="vtime">0:00 / 0:15</span>
       <div class="vend" id="vend"><div class="lockbox">
         <b>Үлгі осымен бітті</b>
@@ -192,13 +192,15 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
   document.getElementById('docMore').onclick=()=>{document.getElementById('doc').classList.add('open');document.querySelector('#doc .fade').style.display='none';document.getElementById('docLock').style.display='block';};
 
   // video: first 15 seconds only
-  const LIMIT=15, v=document.getElementById('vid'), vend=document.getElementById('vend'), vt=document.getElementById('vtime');
-  const fmt=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
+  // the clip starts at 4 s (the first seconds are an empty intro) and runs 15 s
+  const START=4, LIMIT=START+15, v=document.getElementById('vid'), vend=document.getElementById('vend'), vt=document.getElementById('vtime');
+  const fmt=s=>'0:'+String(Math.max(0,Math.floor(s))).padStart(2,'0');
   function stop(){v.pause();if(v.currentTime>LIMIT)v.currentTime=LIMIT;vend.classList.add('on');}
-  v.addEventListener('timeupdate',()=>{vt.textContent=fmt(Math.min(v.currentTime,LIMIT))+' / 0:15';if(v.currentTime>=LIMIT)stop();});
-  v.addEventListener('seeking',()=>{if(v.currentTime>LIMIT){v.currentTime=LIMIT;stop();}});
-  v.addEventListener('play',()=>{if(v.currentTime>=LIMIT-0.05){v.currentTime=0;}vend.classList.remove('on');});
-  document.getElementById('replay').onclick=()=>{vend.classList.remove('on');v.currentTime=0;v.play();};
+  v.addEventListener('loadedmetadata',()=>{if(v.currentTime<START)v.currentTime=START;});
+  v.addEventListener('timeupdate',()=>{vt.textContent=fmt(Math.min(v.currentTime,LIMIT)-START)+' / 0:15';if(v.currentTime>=LIMIT)stop();});
+  v.addEventListener('seeking',()=>{if(v.currentTime>LIMIT){v.currentTime=LIMIT;stop();}else if(v.currentTime<START-0.3){v.currentTime=START;}});
+  v.addEventListener('play',()=>{if(v.currentTime>=LIMIT-0.05||v.currentTime<START){v.currentTime=START;}vend.classList.remove('on');});
+  document.getElementById('replay').onclick=()=>{vend.classList.remove('on');v.currentTime=START;v.play();};
 
   document.querySelectorAll('[data-cta]').forEach(a=>a.addEventListener('click',()=>{try{window.va&&window.va('event',{name:'demo_signup_click',data:{from:a.dataset.cta}});}catch(e){}}));
 })();
