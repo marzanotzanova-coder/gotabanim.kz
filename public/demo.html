@@ -18,6 +18,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .top img{height:44px;display:block}
 .top a.back{font-size:14px;font-weight:700;color:var(--blue);text-decoration:none;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(26,86,219,.25);background:#fff}
 .hero{margin:22px 0 18px}
+.ic{width:18px;height:18px;flex-shrink:0;display:inline-block;vertical-align:middle}
+.ic svg,.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(26,86,219,.08);border:1px solid rgba(26,86,219,.18);border-radius:100px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--blue);text-transform:uppercase}
 .hero h1{font-size:clamp(22px,4vw,32px);font-weight:900;letter-spacing:-.5px;margin:12px 0 6px;line-height:1.2}
 .hero p{color:var(--muted);font-size:15px;line-height:1.55;max-width:720px}
@@ -70,6 +72,17 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .get{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
 .get div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;font-size:13.5px;line-height:1.45;color:var(--muted)}
 .get b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
+/* locked features */
+.locked{margin:22px 0 6px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 32px rgba(26,86,219,.06)}
+.locked h3{font-size:18px;font-weight:900}
+.locked p{font-size:13.5px;color:var(--muted);margin:4px 0 14px}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.lk{position:relative;border:1.5px dashed #c9dafc;border-radius:16px;padding:14px;background:#f7f9ff;display:flex;flex-direction:column;gap:4px}
+.lk .ico{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1a56db,#0891b2);color:#fff;padding:9px;margin-bottom:6px;display:block}
+.lk b{font-size:15px}
+.lk>span:not(.ico){font-size:12.5px;color:var(--muted);line-height:1.4}
+.lk em{font-style:normal;margin-top:6px;font-size:11.5px;font-weight:800;color:#b7791f;display:flex;align-items:center;gap:5px}
+.get b{display:flex!important;align-items:center;gap:6px}
 /* sticky cta */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(26,86,219,.10)}
 .cta-in{max-width:980px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;justify-content:space-between}
@@ -98,16 +111,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
   </div>
 
   <div class="hero">
-    <span class="badge">👀 Тіркелмей қараңыз</span>
+    <span class="badge"><span class="ic" style="width:15px;height:15px"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span> Тіркелмей қараңыз · Тіркелу тегін</span>
     <h1>Дайын сабақ қандай болады — өзіңіз көріңіз</h1>
     <p>Әр сабаққа КТЖ бойынша дайын презентация, ҚМЖ және математика анимациясы беріледі. Төменде бір сабақтың үзіндісі: презентацияның 3 слайды, ҚМЖ-ның бірінші беті және анимацияның алғашқы 15 секунды.</p>
     <div class="lesson-chip"><small>11-сынып · Алгебра және анализ бастамалары · 16-сабақ</small>Нақты көрсеткішті дәрежелік функцияның туындысы мен интегралы</div>
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab on" data-p="pSlides" role="tab">📊 Презентация <span class="n">3 слайд</span></button>
-    <button class="tab" data-p="pQmj" role="tab">📄 ҚМЖ <span class="n">1 бет</span></button>
-    <button class="tab" data-p="pAnim" role="tab">🎬 Анимация <span class="n">15 сек</span></button>
+    <button class="tab on" data-p="pSlides" role="tab"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/><path d="M7 13l3-3 2 2 4-4"/></svg></span> Презентация <span class="n">3 слайд</span></button>
+    <button class="tab" data-p="pQmj" role="tab"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span> ҚМЖ <span class="n">1 бет</span></button>
+    <button class="tab" data-p="pAnim" role="tab"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span> Анимация <span class="n">15 сек</span></button>
   </div>
 
   <section class="panel on" id="pSlides">
@@ -131,7 +144,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
     <div class="lockbox expand" id="docLock" style="display:none;margin:14px auto 0">
       <b>Қалған беттері тіркелгеннен кейін ашылады</b>
       <p>Тіркелу тегін. Осы сабақты толық — презентация, ҚМЖ және видеосымен бірге — жүктеп аласыз.</p>
-      <a class="btn" href="register.html?from=demo" data-cta="qmj">Тегін тіркелу</a>
+      <a class="btn" href="register.html?from=demo" data-cta="qmj">Тіркелу — тегін</a>
     </div>
   </section>
 
@@ -145,21 +158,26 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
       <div class="vend" id="vend"><div class="lockbox">
         <b>Үлгі осымен бітті</b>
         <p>Толық анимацияны және 5–11 сыныптың барлық сабағын көру үшін тіркеліңіз. Тіркелу тегін.</p>
-        <div class="row"><a class="btn" href="register.html?from=demo" data-cta="video">Тегін тіркелу</a><button class="btn ghost" id="replay">Қайта көру</button></div>
+        <div class="row"><a class="btn" href="register.html?from=demo" data-cta="video">Тіркелу — тегін</a><button class="btn ghost" id="replay">Қайта көру</button></div>
       </div></div>
     </div>
   </section>
 
+  <section class="locked">
+    <h3>Тіркелгеннен кейін тағы ашылады</h3>
+    <p>Тіркелу тегін. Кабинетіңізде мыналар көрінеді:</p>
+    <div class="lk-grid"><div class="lk"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></span><b>Зертхана</b><span>3D фигураларды оқушылар интерактивті тақтада өздері құрастырады</span><em><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Тіркелген соң</em></div><div class="lk"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span><b>Көрнекіліктер</b><span>Тақырыптық плакаттар, сыныпқа ілуге дайын</span><em><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Тіркелген соң</em></div><div class="lk"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 17c3-8 6-8 9 0s6 8 9 0"/><circle cx="12" cy="12" r="1.5"/></svg></span><b>Анимациялар</b><span>Әр тақырыпты түсіндіретін математика анимациялары</span><em><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Тіркелген соң</em></div><div class="lk"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1"/><circle cx="18" cy="15" r="1"/></svg></span><b>Ойындар</b><span>Сабақта ойнайтын математикалық ойындар</span><em><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Тіркелген соң</em></div><div class="lk"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span><b>Викторина</b><span>Сыныппен бірге ойнайтын викториналар</span><em><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Тіркелген соң</em></div></div>
+  </section>
   <div class="get">
-    <div><b>КТЖ бойынша ретімен</b>Сабақтар күнтізбелік-тақырыптық жоспардағы ретпен салынады.</div>
-    <div><b>5–11 сынып</b>Математика, алгебра және геометрия.</div>
-    <div><b>Бәрі бір жерде</b>Презентация, ҚМЖ, анимация, зертхана, ойындар, көрнекіліктер.</div>
+    <div><b><span class="ic" style="color:#1a56db;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span> КТЖ бойынша ретімен</b>Сабақтар күнтізбелік-тақырыптық жоспардағы ретпен салынады.</div>
+    <div><b><span class="ic" style="color:#1a56db;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span> 5–11 сынып</b>Математика, алгебра және геометрия.</div>
+    <div><b><span class="ic" style="color:#1a56db;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span> Тіркелу тегін</b>Тіркелген соң осы үлгі сабақты толық жүктеп аласыз.</div>
   </div>
 </div>
 
 <div class="cta"><div class="cta-in">
-  <div class="cta-txt"><b>Ұнады ма? Тіркелу тегін</b><span>Тіркелген соң осы сабақты толық жүктеп аласыз</span></div>
-  <div class="row"><a class="btn" href="register.html?from=demo" data-cta="sticky">Тегін тіркелу</a><a class="btn ghost" href="login.html">Кіру</a></div>
+  <div class="cta-txt"><b>Ұнады ма? Тіркелу — тегін</b><span>Тіркелген соң осы сабақты толық жүктеп аласыз</span></div>
+  <div class="row"><a class="btn" href="register.html?from=demo" data-cta="sticky">Тіркелу — тегін</a><a class="btn ghost" href="login.html">Кіру</a></div>
 </div></div>
 
 <script>
