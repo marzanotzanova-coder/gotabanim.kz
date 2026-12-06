@@ -80,6 +80,10 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
       const wall = box.classList.contains('pay-wall-price'), amt = wall ? 'pay-wall-amount' : 'price-amount';
       box.dataset.pp = wall ? 'wall' : 'tag';
       box.insertAdjacentHTML('beforebegin', (renewal ? '<div class="pp-renew">🔁 Ұзартушыларға арнайы баға</div>' : '') + '<div class="pp-tabs">' + PLANS.map(p => `<button type="button" class="pp-tab" data-m="${p.months}">${p.best ? '<i>Тиімді</i>' : ''}<b>${p.label}</b>${p.old ? `<s>${money(p.old)}</s>` : ''}<span>${money(p.price)}</span>${p.bonus ? `<em>${p.bonus}</em>` : ''}</button>`).join('') + '</div>');
+      if (new URLSearchParams(location.search).get('subject') !== 'informatics' && !box.parentElement.querySelector('.pp-one-grade-info')) {
+        box.insertAdjacentHTML('afterend', '<aside class="pp-one-grade-info" aria-label="Бір сыныптық пакет" style="margin:10px 0 14px;padding:11px 12px;border:1px solid #d5e4fa;border-radius:12px;background:#f2f7ff;color:#254670;font-size:12px;line-height:1.5;text-align:left"><strong>1 сынып · 2 990 ₸/ай</strong><br>Алгебра+геометрия немесе математика<br><span style="color:#52637e">Бұл пакетке төлем әзірге қосылмаған.</span></aside>');
+        box.parentElement.querySelector('.pp-one-grade-info').insertAdjacentHTML('afterend', '<p style="margin:0 0 14px;color:#52637e;font-size:12px;line-height:1.5;text-align:left"><strong>Барлық пакетке кіреді:</strong> зертхана, ойындар, көрнекіліктер, викториналар және анимациялар.</p>');
+      }
       box.innerHTML = `<div class="${amt} pp-amount"></div>`;
       box.previousElementSibling.addEventListener('click', e => { const t = e.target.closest('.pp-tab'); if (!t) return; chosen = PLANS.find(p => p.months === +t.dataset.m); paint(); });
       const card = box.closest('.modal-box, .pay-wall-box');
