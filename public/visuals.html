@@ -587,7 +587,7 @@
 
 <script src="supabase.js"></script>
 <script src="material-previews.js?v=20261103-fast-visuals"></script>
-<script src="supabase-client.js?v=20261117-paid"></script><script defer src="activity.js?v=20261130"></script><script defer src="retention.js?v=20261130c"></script>
+<script src="supabase-client.js?v=20261206-grade"></script><script defer src="activity.js?v=20261130"></script><script defer src="retention.js?v=20261130c"></script>
 <script>
 let userIsPaid = false;
 let currentUser = null;
@@ -669,6 +669,7 @@ document.getElementById('payModal').addEventListener('click', e => { if (e.targe
 
 let _receiptSending = false;
 async function sendReceipt() {
+    if (window.payPlan?.().id === 'grade') return window.GoTABSendGradeReceipt();
   if (_receiptSending) return;
   _receiptSending = true;
   const btn = document.querySelector('.btn-whatsapp');
@@ -690,6 +691,6 @@ async function sendReceipt() {
 }
 </script>
 <script src="math-bg.js"></script>
-<script src="pay-plans.js?v=20261130-renew"></script>
+<script src="pay-plans.js?v=20261206-grade"></script>
 </body>
 </html>

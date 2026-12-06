@@ -1,5 +1,11 @@
 // Subscription plans on every payment card: 1 month / 6 months / 1 year, plus a no-refund warning
 (function () {
+  const gradeCheckout = true;
+  const GRADE = { id: 'grade', months: 1, price: 2990, label: '1 сынып · 1 ай', subjects: 'Алгебра+геометрия немесе математика' };
+  const planId = p => String(p.id || p.months);
+  const isMath = new URLSearchParams(location.search).get('subject') !== 'informatics';
+  const choices = plans => gradeCheckout && isMath ? [plans[0], GRADE, ...plans.slice(1)] : plans;
+  let selectedGrade = 0, gradeSending = false;
   const BASE = [
     { months: 1, price: 4990, label: '1 ай' },
     { months: 6, price: 25000, label: '6 ай' },
@@ -9,14 +15,32 @@
     { months: 1, price: 4990, label: '1 ай', bonus: '+3 күн сыйлық' },
     { months: 6, price: 22000, label: '6 ай', old: 25000 },
     { months: 12, price: 45000, label: '1 жыл', best: true }];
-  let PLANS = BASE, renewal = false;
+  let PLANS = choices(BASE), renewal = false;
   const money = n => n.toLocaleString('ru-RU').replace(/ |,/g, ' ') + ' ₸';
   let chosen = PLANS[0];
   window.PAY_PLANS = PLANS;
   window.payPlan = () => chosen;
+  window.GoTABSendGradeReceipt = async function () {
+    if (chosen !== GRADE) return false;
+    if (gradeSending) return true;
+    if (selectedGrade < 5 || selectedGrade > 11) { alert('Алдымен сыныпты таңдаңыз.'); return true; }
+    const grade = selectedGrade;
+    gradeSending = true;
+    const popup = window.open('about:blank', '_blank');
+    if (popup) popup.opener = null;
+    try {
+      const {data,error}=await sb.rpc('request_teacher_grade',{p_grade:grade});
+      if (error || !data) throw new Error('Order was not recorded');
+      const message = `Сәлеметсіз бе! GoTAB-та ${grade}-сыныпқа арналған «1 сынып» пакетіне 2 990 ₸ төледім. Чегін жіберемін. Сұраныс: ${data}`;
+      const url='https://wa.me/77055894347?text='+encodeURIComponent(message);
+      if (popup) popup.location.replace(url); else location.assign(url);
+    } catch (_) { popup?.close(); alert('Сұраныс сақталмады. Қайта көріңіз.'); } finally { gradeSending = false; }
+    return true;
+  };
   window.payPlanText = () => `${renewal ? 'Жазылымды ұзарту. ' : ''}Тариф: ${chosen.label} — ${money(chosen.price)}${chosen.bonus ? ' (' + chosen.bonus + ')' : ''}`;
 
-  const CSS = `@property --pp-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+  const CSS = `.pp-tabs.pp-grade-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-grade-picker[hidden]{display:none}.pp-grade-picker,.pp-shared{background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:10px;margin:10px 0;text-align:left;font-size:13px;line-height:1.45}.pp-grade-picker select{width:100%;min-height:44px;margin-top:6px;font:inherit}.pp-tab[data-m=grade].on{border-color:#2563eb;background:#eff6ff}.pp-card[data-grade-needed] .payment-info,.pp-card[data-grade-needed] .pay-wall-info{display:none}.pp-tab[data-m=grade] span:first-of-type{font-size:10px}
+@property --pp-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .pp-renew{margin:0 0 6px;text-align:center;font-size:12.5px;font-weight:800;color:#047857}.pp-tab s{display:block;font-size:10px;color:#94a3b8;font-weight:600}.pp-tab em{display:block;font-style:normal;font-size:10px;font-weight:900;color:#059669;margin-top:1px}
 .pp-warn{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;padding:0 36px;color:#dc2626;font-size:12px;font-weight:700;line-height:1.35;text-align:center}
 .pp-warn svg{width:14px;height:14px;flex-shrink:0}
@@ -67,10 +91,17 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
   function paint() {
     // tabs sit right before each price box
     document.querySelectorAll('[data-pp="tag"], [data-pp="wall"]').forEach(box => {
-      box.previousElementSibling.querySelectorAll('.pp-tab').forEach(t => t.classList.toggle('on', +t.dataset.m === chosen.months));
+      const tabs=box.previousElementSibling;
+      tabs.querySelectorAll('.pp-tab').forEach(t => {
+        const active=t.dataset.m===planId(chosen);
+        t.classList.toggle('on',active);
+        t.setAttribute('aria-pressed',String(active));
+      });
+      const choice=tabs.querySelector('.pp-grade-picker');
+      if(choice){choice.hidden=chosen!==GRADE;choice.querySelector('select').value=String(selectedGrade);}
       box.querySelector('.pp-amount').textContent = money(chosen.price);
       box.dataset.plan = chosen.months;
-      const card = box.closest('.modal-box, .pay-wall-box'); if (card) { card.classList.add('pp-card'); card.dataset.plan = chosen.months; }
+      const card = box.closest('.modal-box, .pay-wall-box'); if (card) { card.classList.add('pp-card'); card.dataset.plan = chosen.months; card.toggleAttribute('data-grade-needed',chosen===GRADE&&!selectedGrade); }
     });
   }
   // turn each price box (.price-tag on materials pages, .pay-wall-price on games/labs) into a plan picker
@@ -79,13 +110,16 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
     document.querySelectorAll('.price-tag:not([data-pp]), .pay-wall-price:not([data-pp])').forEach(box => {
       const wall = box.classList.contains('pay-wall-price'), amt = wall ? 'pay-wall-amount' : 'price-amount';
       box.dataset.pp = wall ? 'wall' : 'tag';
-      box.insertAdjacentHTML('beforebegin', (renewal ? '<div class="pp-renew">🔁 Ұзартушыларға арнайы баға</div>' : '') + '<div class="pp-tabs">' + PLANS.map(p => `<button type="button" class="pp-tab" data-m="${p.months}">${p.best ? '<i>Тиімді</i>' : ''}<b>${p.label}</b>${p.old ? `<s>${money(p.old)}</s>` : ''}<span>${money(p.price)}</span>${p.bonus ? `<em>${p.bonus}</em>` : ''}</button>`).join('') + '</div>');
-      if (new URLSearchParams(location.search).get('subject') !== 'informatics' && !box.parentElement.querySelector('.pp-one-grade-info')) {
-        box.insertAdjacentHTML('afterend', '<aside class="pp-one-grade-info" aria-label="Бір сыныптық пакет" style="margin:10px 0 14px;padding:11px 12px;border:1px solid #d5e4fa;border-radius:12px;background:#f2f7ff;color:#254670;font-size:12px;line-height:1.5;text-align:left"><strong>1 сынып · 2 990 ₸/ай</strong><br>Алгебра+геометрия немесе математика<br><span style="color:#52637e">Бұл пакетке төлем әзірге қосылмаған.</span></aside>');
-        box.parentElement.querySelector('.pp-one-grade-info').insertAdjacentHTML('afterend', '<p style="margin:0 0 14px;color:#52637e;font-size:12px;line-height:1.5;text-align:left"><strong>Барлық пакетке кіреді:</strong> зертхана, ойындар, көрнекіліктер, викториналар және анимациялар.</p>');
-      }
+      box.insertAdjacentHTML('beforebegin', (renewal ? '<div class="pp-renew">🔁 Ұзартушыларға арнайы баға</div>' : '') + '<div class="pp-tabs">' + PLANS.map(p => `<button type="button" class="pp-tab" data-m="${planId(p)}">${p.best ? '<i>Тиімді</i>' : ''}<b>${p.label}</b>${p.subjects ? `<span>${p.subjects}</span>` : ''}${p.old ? `<s>${money(p.old)}</s>` : ''}<span>${money(p.price)}</span>${p.bonus ? `<em>${p.bonus}</em>` : ''}</button>`).join('') + '</div>');
       box.innerHTML = `<div class="${amt} pp-amount"></div>`;
-      box.previousElementSibling.addEventListener('click', e => { const t = e.target.closest('.pp-tab'); if (!t) return; chosen = PLANS.find(p => p.months === +t.dataset.m); paint(); });
+      const tabs=box.previousElementSibling;
+      tabs.addEventListener('click', e => { const t=e.target.closest('.pp-tab'); if(!t)return; chosen=PLANS.find(p=>planId(p)===t.dataset.m); paint(); });
+      if (gradeCheckout && isMath) {
+        tabs.classList.add('pp-grade-tabs');
+        tabs.insertAdjacentHTML('beforeend', '<label class="pp-grade-picker" hidden style="grid-column:1/-1">Сыныпты таңдаңыз<select><option value="0">Сынып таңдалмаған</option>'+[5,6,7,8,9,10,11].map(g=>`<option value="${g}">${g}-сынып</option>`).join('')+'</select></label>');
+        tabs.querySelector('select').onchange=e=>{selectedGrade=Number(e.target.value);paint();};
+        box.insertAdjacentHTML('afterend','<div class="pp-shared"><strong>Барлық пакетке кіреді</strong><br>Қай пакетті алсаңыз да, сайттағы зертхана, ойындар, көрнекіліктер, викториналар және анимациялар қоса кіреді.</div>');
+      }
       const card = box.closest('.modal-box, .pay-wall-box');
       if (card && !card.querySelector('.pp-warn')) { const close = card.querySelector('.modal-close, .lab-payment-close, .pay-wall-close');
         const w = `<div class="pp-warn">${WARN}Жақсылап тексеріп алыңыз! Төлем жасаған соң қайтарылмайды.</div>`;
@@ -97,8 +131,8 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
   // switch the cards to renewal prices for teachers who already had a subscription
   window.GoTABSetRenewal = function (on) {
     if (renewal === !!on) return;
-    renewal = !!on; PLANS = renewal ? RENEW : BASE; chosen = PLANS.find(p => p.months === chosen.months) || PLANS[0];
-    document.querySelectorAll('.pp-tabs, .pp-renew').forEach(el => el.remove());
+    renewal = !!on; PLANS = choices(renewal ? RENEW : BASE); chosen = PLANS.find(p => planId(p) === planId(chosen)) || PLANS[0];
+    document.querySelectorAll('.pp-tabs, .pp-renew, .pp-shared').forEach(el => el.remove());
     document.querySelectorAll('[data-pp]').forEach(box => box.removeAttribute('data-pp'));
     window.mountPayPlans();
   };

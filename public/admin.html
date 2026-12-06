@@ -518,7 +518,7 @@ tr:hover td{background:#f8faff}
   <button class="grant-cancel" onclick="closeGrant()">Бас тарту</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="supabase.js"></script>
-<script src="supabase-client.js?v=20261117-paid"></script>
+<script src="supabase-client.js?v=20261206-grade"></script>
 <script src="lesson-extras.js?v=20261114-emn"></script>
 <script src="pptx-slides.js?v=20261126-bgtab"></script>
 <script src="qmj-thumbnail.js?v=20261111"></script>
@@ -692,7 +692,39 @@ async function loadFeedback() {
     ${part('Ұнағаны', '#059669', f.likes)}${part('Кемшіліктері', '#e11d48', f.dislikes)}${part('Ұсыныс', '#d97706', f.ideas)}</div>`).join('');
 }
 
+async function loadGradePaymentRequests() {
+  const {data,error}=await sb.rpc('admin_teacher_grade_orders');
+  if (error) return; // Normal when the new checkout is not installed.
+  document.getElementById('gradePaymentOrders')?.remove();
+  if (!data?.length) return;
+  const root=document.createElement('section');
+  root.id='gradePaymentOrders';
+  const heading=document.createElement('h3');heading.textContent='Бір сыныптық пакет';root.append(heading);
+  for (const order of data) {
+    const card=document.createElement('div');card.className='pay-req-card';
+    const info=document.createElement('div');
+    const name=document.createElement('strong');name.textContent=order.teacher_name || order.teacher_email || 'Мұғалім';
+    const details=document.createElement('div');
+    details.textContent=`${order.grade}-сынып · 2 990 ₸ · ${order.teacher_email || ''} · сұраныс ${order.id}`;
+    info.append(name,details);card.append(info);
+    if(order.approved_at){
+      const status=document.createElement('span');status.className='badge-approved';status.textContent='Белсендірілді';card.append(status);
+    }else{
+      const approve=document.createElement('button');approve.type='button';approve.className='btn-approve';approve.textContent='Белсендіру';
+      approve.onclick=async()=>{
+        if(!confirm(`Чекті тексердіңіз бе? 2 990 ₸ · ${order.grade}-сынып · 30 күн.`))return;
+        approve.disabled=true;
+        try{const result=await sb.rpc('approve_teacher_grade',{p_order:order.id});if(result.error)throw result.error;await loadGradePaymentRequests();}
+        catch(_){approve.disabled=false;alert('Растау сақталмады. Қайта көріңіз.');}
+      };
+      card.append(approve);
+    }
+    root.append(card);
+  }
+  document.getElementById('payReqList').before(root);
+}
 async function loadPaymentRequests() {
+  void loadGradePaymentRequests();
   const { data, error } = await sb.rpc('get_payment_requests');
   if (error) {
     document.getElementById('payReqList').innerHTML =
@@ -748,7 +780,24 @@ function openGrant(uid, subj, reqId = null, picked = 0, renewal = false) {
   const u = allUsers.find(x => x.id === uid), who = u?.name || u?.email || 'Мұғалім';
   document.getElementById('grantSub').textContent = `${who} · ${subj === 'informatics' ? 'Информатика' : 'Математика'}. Төленген сомаға сәйкес мерзімді таңдаңыз.`;
   document.getElementById('grantOpts').innerHTML = (renewal ? RENEW_PLANS : PLANS).map(([m, l, a]) => `<button class="grant-opt ${m === picked ? 'picked' : ''}" onclick="doGrant(${m})"><div>${l}${m === picked ? '<small>Мұғалім таңдаған</small>' : ''}</div><span>${fmt(a)}</span></button>`).join('');
+  if (!reqId && subj !== 'informatics') {
+    const options=document.getElementById('grantOpts');
+    options.insertAdjacentHTML('beforeend', '<div class="grant-opt" style="display:block"><b>1 сынып · 2 990 ₸/ай</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><select id="grantGrade" aria-label="Сынып таңдау"><option value="">Сыныпты таңдаңыз</option>'+[5,6,7,8,9,10,11].map(g=>`<option value="${g}">${g}-сынып</option>`).join('')+'</select><button class="btn-approve" type="button" onclick="doGrantGrade(this)">Сыныпты ашу</button></div></div>');
+  }
   document.getElementById('grantModal').classList.add('open');
+}
+async function doGrantGrade(button) {
+  const grade=Number(document.getElementById('grantGrade')?.value);
+  if (!grantCtx || grantCtx.reqId || grantCtx.subj==='informatics' || button.disabled) return;
+  if (!Number.isInteger(grade)||grade<5||grade>11) { alert('Сыныпты таңдаңыз.'); return; }
+  if (!confirm(`${grade}-сынып · 2 990 ₸ · 30 күн. Чек тексерілді ме?`)) return;
+  button.disabled=true;
+  try {
+    const {error}=await sb.rpc('admin_grant_teacher_grade',{p_user:grantCtx.uid,p_grade:grade});
+    if(error)throw error;
+    closeGrant();
+    await Promise.all([loadPaymentRequests(),loadUsers()]);
+  } catch (_) { button.disabled=false; alert('Қолжетімділік ашылмады. Қайта көріңіз.'); }
 }
 function closeGrant() { document.getElementById('grantModal').classList.remove('open'); grantCtx = null; }
 async function doGrant(months) {
@@ -1388,7 +1437,7 @@ function replaceFile(lessonId, type) {
 </script>
 <script src="math-bg.js"></script>
 <script src="payment-report.js?v=20261102"></script>
-<script src="video-download.js?v=20261112"></script><script src="animation-preview-maker.js?v=20261114-auto"></script><script src="animations.js?v=20261114-preview"></script>
+<script src="video-download.js?v=20261112"></script><script src="animation-preview-maker.js?v=20261114-auto"></script><script src="animations.js?v=20261206-grade"></script>
 <script src="admin-outreach.js?v=20261130e"></script>
 <script src="admin-lesson-requests.js?v=20261130"></script>
 <script src="admin-activity.js?v=20261130"></script>

@@ -427,7 +427,7 @@
 })();
 </script>
 <script src="supabase.js"></script>
-<script src="supabase-client.js?v=20261117-paid"></script><script defer src="activity.js?v=20261130"></script><script defer src="retention.js?v=20261130c"></script>
+<script src="supabase-client.js?v=20261206-grade"></script><script defer src="activity.js?v=20261130"></script><script defer src="retention.js?v=20261130c"></script>
 <script>
 let currentUser=null, paymentFocus=null;
 function openModal(){paymentFocus=document.activeElement;document.getElementById('payWall').style.display='flex';document.body.style.overflow='hidden';document.querySelector('.pay-wall-close').focus();}
@@ -512,6 +512,7 @@ async function loadTeacherQuizzes(){
 async function logout(){localStorage.removeItem('gotab_last_page');await sb.auth.signOut();window.location.href='index.html';}
 let _receiptSending = false;
 async function sendReceipt(){
+    if (window.payPlan?.().id === 'grade') return window.GoTABSendGradeReceipt();
   if(_receiptSending) return;
   _receiptSending = true;
   const btn = document.querySelector('.btn-whatsapp');
@@ -523,7 +524,7 @@ async function sendReceipt(){
   window.open('https://wa.me/77055894347?text='+encodeURIComponent(`Сәлем! GoTAB платформасына жазылым үшін төлем жасадым. ${window.payPlanText?.()||''}. Чекті жіберемін.`),'_blank');
 }
 </script>
-<script src="pay-plans.js?v=20261130-renew"></script>
+<script src="pay-plans.js?v=20261206-grade"></script>
 <script src="quiz-fx.js?v=20261114"></script>
 </body>
 </html>

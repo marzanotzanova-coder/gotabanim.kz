@@ -30,9 +30,23 @@ async function redirectIfLoggedIn() {
 // A paid teacher must never get the pay window because of a slow or broken connection.
 // GoTABMarkPaid unlocks the page; GoTABPayGate re-checks the server (with retries) before showing the pay window.
 window.GoTABMarkPaid=function(){try{userIsPaid=true;}catch(_){}document.body.classList.add('is-paid');const pb=document.getElementById('payBar');if(pb)pb.style.display='none';};
+// A grade grant never expands the original all-grades subscription flag.
+window.GoTABGradeDeadline=async function(grade=null){
+  try {
+    const {data,error}=await sb.rpc('get_my_teacher_grades');
+    if(error || !Array.isArray(data))return 0;
+    return Math.max(0,...data.filter(r=>grade===null || Number(r.grade)===grade).map(r=>Date.parse(r.expires_at)||0));
+  } catch (_) { return 0; }
+};
+function gotabScope(){
+  const page=location.pathname.split('/').pop(), p=new URLSearchParams(location.search);
+  if(page==='content.html') return p.get('subject')==='informatics' ? undefined : Number(p.get('grade')||5);
+  if(['visuals.html','games.html','quiz-maker.html','quiz-play.html','labs.html','lab-pyramid.html','lab-cube.html','lab-polyhedra.html','lab-distance.html','lab-sqrt.html','animations.html'].includes(page))return null;
+  return undefined;
+}
 window.GoTABRecheckPaid=async function(){
   try{const {data:{session}}=await sb.auth.getSession();if(!session)return false;if(session.user.email===ADMIN_EMAIL){GoTABMarkPaid();return true;}
-    for(let i=0;i<4;i++){try{const r=await sb.rpc('check_paid_user',{check_id:session.user.id});if(!r.error){if(r.data===true)GoTABMarkPaid();return r.data===true;}}catch(_){}await new Promise(ok=>setTimeout(ok,1000+i*1000));}
+    for(let i=0;i<4;i++){try{const r=await sb.rpc('check_paid_user',{check_id:session.user.id});if(!r.error){let ok=r.data===true;const scope=gotabScope();if(!ok&&scope!==undefined)ok=(await GoTABGradeDeadline(scope))>Date.now();if(ok)GoTABMarkPaid();return ok;}}catch(_){}await new Promise(ok=>setTimeout(ok,1000+i*1000));}
   }catch(_){}
   return null;
 };
@@ -67,18 +81,20 @@ window.GoTABPayGate=async function(){
   if(page==='visuals.html'){
     const preview=document.createElement('button');preview.type='button';preview.textContent='Алдын ала қарау';preview.className='btn-preview material-preview-button';preview.onclick=()=>window.openMaterialPreviewPicker?.();card.insertBefore(preview,button);
   }
-  function closeAccess(message){deadline=0;clearTimeout(timer);if(page==='games.html')document.body.classList.add('games-locked');if(page==='labs.html')document.body.classList.add('labs-locked');if(catalogPage){gate.remove();const payBar=document.getElementById('payBar');if(payBar)payBar.style.display='flex';return;}document.body.append(gate);title.textContent='Материалдарға доступ жабық';text.textContent=message;button.hidden=false;document.querySelectorAll('video').forEach(v=>v.pause());}
+  function closeAccess(message){try{userIsPaid=false;}catch(_){}deadline=0;clearTimeout(timer);if(page==='games.html')document.body.classList.add('games-locked');if(page==='labs.html')document.body.classList.add('labs-locked');if(catalogPage){gate.remove();const payBar=document.getElementById('payBar');if(payBar)payBar.style.display='flex';return;}document.body.append(gate);title.textContent='Материалдарға доступ жабық';text.textContent=message;button.hidden=false;document.querySelectorAll('video').forEach(v=>v.pause());}
   function refresh(){if(pending)return current;pending=true;current=check();return current;}
   async function check(){
     try{
       const {data:paid,error:paidError}=await sb.rpc(info?'check_paid_informatics':'check_paid_user',{check_id:session.user.id});
       if(paidError)throw paidError;
-      const active=paid===true;
+      const scope=gotabScope();
+      const gradeUntil=paid!==true&&!info&&scope!==undefined?await GoTABGradeDeadline(scope):0;
+      const active=paid===true||gradeUntil>Date.now();
       let data=null;
       try{const result=await sb.rpc('get_my_access');if(!result.error){data=Array.isArray(result.data)?result.data[0]:result.data;if(typeof data==='string')data=JSON.parse(data);}}catch(_){}
       const until=info?data?.informatics_until:data?.math_until;
       const serverRemaining=info?data?.informatics_remaining_ms:data?.math_remaining_ms;
-      const parsed=serverRemaining!=null?Number(serverRemaining):new Date(until)-new Date(data?.server_now);
+      const parsed=paid!==true&&gradeUntil?gradeUntil-(Date.parse(data?.server_now)||Date.now()):serverRemaining!=null?Number(serverRemaining):new Date(until)-new Date(data?.server_now);
       const validDeadline=Number.isFinite(parsed)&&parsed>0;
       const remaining=active?(validDeadline?parsed:15000):0;
       if(!active||!(remaining>0)){known=false;closeAccess(data?.is_banned?'Аккаунт блокталған. Әкімшіге хабарласыңыз.':'Жазылым белсенді емес немесе мерзімі аяқталған. Келесі айға төлем расталғаннан кейін материалдар қайта ашылады.');return;}
