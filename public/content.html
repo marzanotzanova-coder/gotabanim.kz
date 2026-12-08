@@ -665,11 +665,11 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
   </div>
 </div>
 
-<script src="video-download.js?v=20261112"></script>
+<script src="video-download.js?v=20261208-sign"></script>
 <script src="content-load.js?v=20261104-fast"></script>
 <script src="supabase.js"></script>
 <script src="qmj-preview.js?v=20261112-free"></script>
-<script src="supabase-client.js?v=20261206-grade"></script><script defer src="activity.js?v=20261208"></script><script defer src="retention.js?v=20261208"></script><script defer src="lesson-request.js?v=20261130"></script>
+<script src="supabase-client.js?v=20261208-sign"></script><script defer src="activity.js?v=20261208"></script><script defer src="retention.js?v=20261208"></script><script defer src="lesson-request.js?v=20261130"></script>
 <script src="free-lessons.js?v=20261130"></script>
 <script src="lesson-extras.js?v=20261114-emn"></script>
 <script>
@@ -1080,7 +1080,7 @@ function render(overrideLessons) {
   }
 
   setQmjPreviewDocuments(lessons.filter(l=>l.qmj?.src).map(l=>({title:l.title,url:l.qmj.src})));
-  grid.querySelectorAll('[data-qmj-preview]').forEach(button=>button.addEventListener('click',()=>{const lesson=lessons[Number(button.dataset.qmjPreview)];if(lesson?.qmj?.src)openQmjPreview(lesson.qmj.src,lesson.title,{watermark:true});}));
+  grid.querySelectorAll('[data-qmj-preview]').forEach(button=>button.addEventListener('click',()=>{const lesson=lessons[Number(button.dataset.qmjPreview)];if(!lesson?.qmj?.src)return;if(!canDownload(lesson)){openQmjFirstPage(lesson);return;}openQmjPreview(lesson.qmj.src,lesson.title,{watermark:true});}));
   // PPT download
   grid.querySelectorAll('[data-dl-ppt]').forEach(el => {
     el.addEventListener('click', function(e) {
@@ -1104,8 +1104,9 @@ function render(overrideLessons) {
   // Watch the animation with sound: subscribers in every lesson, everyone in the free lesson
   grid.querySelectorAll('[data-watch]').forEach(el => el.addEventListener('click', () => {
     const lesson = lessons[parseInt(el.dataset.watch)];
-    if (!canDownload(lesson) && !isFreeLesson(lesson)) { GoTABPayGate(); return; }
-    openVideoPlayer(lesson.video.src, lesson.title, canDownload(lesson) ? 0 : FREE_VIDEO_SECONDS);
+    // the video file is private: only subscribers (and the free lesson) can play it
+    if (!canDownload(lesson)) { GoTABPayGate(); return; }
+    openVideoPlayer(lesson.video.src, lesson.title, 0);
   }));
 
   // Video download
@@ -1327,6 +1328,21 @@ function renderSlideOnCanvas(canvas, src, label) {
     ctx.fillText('Слайд жүктелуде...', 640, 360);
   };
   img.src = src;
+}
+
+// Without a subscription the ҚМЖ file stays closed: show its first page (the thumbnail) and the payment button
+function openQmjFirstPage(lesson) {
+  const thumb = lesson.qmj_thumb_url || lesson.qmj?.thumb || '';
+  document.getElementById('qmjFirstPage')?.remove();
+  const m = document.createElement('div');
+  m.id = 'qmjFirstPage';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.7);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px';
+  m.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:820px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid #e5ecf6"><b style="font-size:15px">ҚМЖ · бірінші беті</b><button type="button" data-x style="border:0;background:#eef2fa;border-radius:10px;width:34px;height:34px;font-size:20px;cursor:pointer">×</button></div>
+    ${thumb ? `<div style="position:relative;max-height:70vh;overflow:hidden"><img src="${escHtml(thumb)}" alt="ҚМЖ бірінші беті" style="width:100%;display:block" oncontextmenu="return false" draggable="false"><div style="position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(transparent,#fff)"></div></div>` : ''}
+    <div style="padding:16px 18px 20px;text-align:center"><b style="display:block;font-size:16px;margin-bottom:6px">Толық ҚМЖ — жазылыммен</b><p style="color:#64748b;font-size:13.5px;margin:0 0 14px">Жазылым белсендірілгенде ҚМЖ-ны толық қарап, Word файлын жүктей аласыз.</p><button type="button" data-pay class="btn-dl-sm" style="padding:12px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,#1a56db,#0891b2);color:#fff;font-weight:800;cursor:pointer">Жазылымды белсендіру</button></div></div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) m.remove(); if (e.target.closest('[data-pay]')) { m.remove(); GoTABPayGate(); } });
+  document.body.append(m);
 }
 
 async function openPreview(lesson, lessonNum) {

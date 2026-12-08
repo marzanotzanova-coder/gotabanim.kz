@@ -13,7 +13,10 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
   async function save(source, title) {
-    const url = new URL(source, location.href), name = filename(source, title);
+    const name = filename(source, title);
+    // lesson files are private: swap the stored link for a signed one first
+    if (window.GoTABSignUrl) { const signed = await window.GoTABSignUrl(source); if (!signed) throw Error('Бұл видеоны жүктеу үшін жазылым қажет.'); source = signed; }
+    const url = new URL(source, location.href);
     if (!['https:', 'http:'].includes(url.protocol)) throw Error('Видео сілтемесі жарамсыз.');
     // Storage sets Content-Disposition: attachment. Unlike the download attribute,
     // this also applies across origins and streams large files without a RAM copy.

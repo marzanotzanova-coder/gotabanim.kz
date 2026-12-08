@@ -4,6 +4,63 @@ const ADMIN_EMAIL  = 'admingotab.kz@gmail.com';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Lesson files live in a private bucket. Every link to them (img, video, download, fetch) is swapped for a
+// short-lived signed link, which the storage policy only gives to teachers allowed to have that file.
+(function lessonFileLinks(){
+  const MARK = '/storage/v1/object/public/lesson-videos/', BUCKET = 'lesson-videos', TTL = 6 * 3600, KEY = 'gt_signed_v1';
+  let cache = {}; try { cache = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (_) {}
+  const waiting = new Map(); let timer = null;
+  const split = u => { const i = typeof u === 'string' ? u.indexOf(MARK) : -1; if (i < 0) return null; const rest = u.slice(i + MARK.length); const h = rest.indexOf('#'); const body = h < 0 ? rest : rest.slice(0, h); return { path: decodeURIComponent(body.split('?')[0]), hash: h < 0 ? '' : rest.slice(h) }; };
+  async function flush() {
+    timer = null;
+    const paths = [...waiting.keys()];
+    for (let i = 0; i < paths.length; i += 150) {
+      const chunk = paths.slice(i, i + 150);
+      let rows = [];
+      try { const r = await sb.storage.from(BUCKET).createSignedUrls(chunk, TTL); rows = r.data || []; } catch (_) {}
+      const got = {}; rows.forEach(r => { if (r && r.signedUrl && !r.error) got[r.path] = r.signedUrl; });
+      chunk.forEach(p => {
+        const url = got[p] || null;
+        if (url) cache[p] = { u: url, e: Date.now() + (TTL - 900) * 1000 };
+        (waiting.get(p) || []).forEach(fn => fn(url)); waiting.delete(p);
+      });
+    }
+    try { sessionStorage.setItem(KEY, JSON.stringify(cache)); } catch (_) {}
+  }
+  function sign(u) {
+    const s = split(u); if (!s) return Promise.resolve(u);
+    const c = cache[s.path]; if (c && c.e > Date.now()) return Promise.resolve(c.u + s.hash);
+    return new Promise(res => { if (!waiting.has(s.path)) waiting.set(s.path, []); waiting.get(s.path).push(url => res(url ? url + s.hash : null)); if (!timer) timer = setTimeout(flush, 30); });
+  }
+  window.GoTABSignUrl = sign;
+  window.GoTABSignUrls = list => Promise.all((list || []).map(sign));
+  const ATTR = { IMG: 'src', VIDEO: 'src', SOURCE: 'src', A: 'href', IFRAME: 'src', EMBED: 'src' };
+  function fix(el) {
+    const a = ATTR[el.tagName]; if (!a) return;
+    const v = el.getAttribute(a); if (!v || v.indexOf(MARK) < 0 || el.__gtSign === v) return;
+    el.__gtSign = v;
+    sign(v).then(url => { if (el.getAttribute(a) !== v) return; if (url) el.setAttribute(a, url); else el.setAttribute('data-locked', '1'); });
+  }
+  const scan = root => { if (root.nodeType !== 1) return; fix(root); root.querySelectorAll && root.querySelectorAll('img,video,source,a,iframe,embed').forEach(fix); };
+  new MutationObserver(list => list.forEach(m => { if (m.type === 'attributes') fix(m.target); else m.addedNodes.forEach(scan); }))
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
+  document.addEventListener('DOMContentLoaded', () => scan(document.body));
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const u = typeof input === 'string' ? input : input && input.url;
+    if (u && u.indexOf(MARK) >= 0) { const s = await sign(u); if (!s) return new Response('', { status: 403, statusText: 'Жазылым қажет' }); return nativeFetch(s, init); }
+    return nativeFetch(input, init);
+  };
+  const nativeClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    const h = this.getAttribute('href') || '';
+    if (h.indexOf(MARK) >= 0) { sign(h).then(url => { if (url) { this.setAttribute('href', url); nativeClick.call(this); } else if (typeof window.GoTABPayGate === 'function') window.GoTABPayGate(); }); return; }
+    return nativeClick.call(this);
+  };
+  // signing in or out changes what may be opened
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') { cache = {}; try { sessionStorage.removeItem(KEY); } catch (_) {} } });
+})();
+
 async function requireAuth() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
