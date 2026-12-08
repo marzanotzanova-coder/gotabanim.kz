@@ -39,10 +39,10 @@
     }
   }, true);
   (async () => {
-    for (let i = 0; i < 60 && !window.sb?.auth; i++) await new Promise(r => setTimeout(r, 150));
-    if (!window.sb?.auth) return;
+    for (let i = 0; i < 60 && !(typeof sb !== 'undefined' ? sb : window.sb)?.auth; i++) await new Promise(r => setTimeout(r, 150));
+    if (!(typeof sb !== 'undefined' ? sb : window.sb)?.auth) return;
     const { data: { session } = {} } = await sb.auth.getSession();
-    if (!session?.user || session.user.email === window.ADMIN_EMAIL) { queue.length = 0; return; }
+    if (!session?.user || session.user.email === (typeof ADMIN_EMAIL !== 'undefined' ? ADMIN_EMAIL : window.ADMIN_EMAIL)) { queue.length = 0; return; }
     user = session.user;
     queue.unshift({ event: 'visit', page, detail: clean(cls) });
     const rows = queue.splice(0);

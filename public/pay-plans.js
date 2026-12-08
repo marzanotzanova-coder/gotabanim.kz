@@ -138,7 +138,7 @@ button.btn-whatsapp:disabled{animation:none;box-shadow:none}button.btn-whatsapp:
   };
   (async () => {
     if (new URLSearchParams(location.search).get('subject') === 'informatics') return;
-    for (let i = 0; i < 40 && !window.sb?.rpc; i++) await new Promise(r => setTimeout(r, 150));
+    for (let i = 0; i < 40 && !(typeof sb !== 'undefined' ? sb : window.sb)?.rpc; i++) await new Promise(r => setTimeout(r, 150));
     try { const { data } = await sb.rpc('check_my_subscription'); const row = Array.isArray(data) ? data[0] : data; if (row?.is_paid) window.GoTABSetRenewal(true); } catch (_) {}
   })();
 })();

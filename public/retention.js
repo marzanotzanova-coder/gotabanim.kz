@@ -66,11 +66,11 @@
   }
 
   async function start() {
-    for (let i = 0; i < 40 && !window.sb?.rpc; i++) await new Promise(r => setTimeout(r, 150));
-    if (!window.sb?.auth) return;
+    for (let i = 0; i < 40 && !(typeof sb !== 'undefined' ? sb : window.sb)?.rpc; i++) await new Promise(r => setTimeout(r, 150));
+    if (!(typeof sb !== 'undefined' ? sb : window.sb)?.auth) return;
     const { data: { session } = {} } = await sb.auth.getSession();
     const user = session?.user;
-    if (!user || user.email === window.ADMIN_EMAIL) return;
+    if (!user || user.email === (typeof ADMIN_EMAIL !== 'undefined' ? ADMIN_EMAIL : window.ADMIN_EMAIL)) return;
     const { data, error } = await sb.rpc('check_my_subscription');
     const row = Array.isArray(data) ? data[0] : data;
     if (error) return;
