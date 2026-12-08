@@ -41,6 +41,12 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     el.__gtSign = v;
     sign(v).then(url => { if (el.getAttribute(a) !== v) return; if (url) el.setAttribute(a, url); else el.setAttribute('data-locked', '1'); });
   }
+  // pictures and videos made in code (new Image(), video.src = …) never reach the page before loading: sign them at the property
+  [[window.HTMLImageElement, 'src'], [window.HTMLMediaElement, 'src'], [window.HTMLSourceElement, 'src']].forEach(([C, prop]) => {
+    const d = C && Object.getOwnPropertyDescriptor(C.prototype, prop); if (!d || !d.set) return;
+    Object.defineProperty(C.prototype, prop, { configurable: true, enumerable: d.enumerable, get() { return d.get.call(this); },
+      set(v) { if (typeof v === 'string' && v.indexOf(MARK) >= 0) { const el = this; el.__gtSign = v; sign(v).then(url => { if (el.__gtSign !== v) return; if (url) d.set.call(el, url); else { el.setAttribute('data-locked', '1'); el.dispatchEvent(new Event('error')); } }); return; } d.set.call(this, v); } });
+  });
   const scan = root => { if (root.nodeType !== 1) return; fix(root); root.querySelectorAll && root.querySelectorAll('img,video,source,a,iframe,embed').forEach(fix); };
   new MutationObserver(list => list.forEach(m => { if (m.type === 'attributes') fix(m.target); else m.addedNodes.forEach(scan); }))
     .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
