@@ -48,7 +48,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const nativeFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const u = typeof input === 'string' ? input : input && input.url;
-    if (u && u.indexOf(MARK) >= 0) { const s = await sign(u); if (!s) return new Response('', { status: 403, statusText: 'Жазылым қажет' }); return nativeFetch(s, init); }
+    if (u && u.indexOf(MARK) >= 0) { const s = await sign(u); if (!s) return new Response('', { status: 403, statusText: 'Forbidden' }); return nativeFetch(s, init); }
     return nativeFetch(input, init);
   };
   const nativeClick = HTMLAnchorElement.prototype.click;
