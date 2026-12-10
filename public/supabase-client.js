@@ -4,6 +4,12 @@ const ADMIN_EMAIL  = 'admingotab.kz@gmail.com';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Optional account notices share the authenticated client on every teacher page.
+const teacherNoticeScript = document.createElement('script');
+teacherNoticeScript.src = 'teacher-notices.js?v=20261210';
+teacherNoticeScript.defer = true;
+document.head.append(teacherNoticeScript);
+
 // Lesson files live in a private bucket. Every link to them (img, video, download, fetch) is swapped for a
 // short-lived signed link, which the storage policy only gives to teachers allowed to have that file.
 (function lessonFileLinks(){
