@@ -53,3 +53,18 @@ body.qmj-preview-open{overflow:hidden}.qmj-modal{position:fixed;inset:0;z-index:
 .teacher-app .content-page .lessons-grid{align-items:stretch}
 .teacher-app .content-page .lesson-unit>.lesson-dl-footer{margin-top:auto}
 .teacher-app .content-page .ppt-title{min-height:2.9em}
+
+/* Keep all six teaching sections reachable on tablets and phones. */
+@media(max-width:1024px){
+  .teacher-app .sub-nav{flex-wrap:wrap;padding-inline:8px}
+  .teacher-app .sub-nav a{padding-inline:8px}
+}
+@media(max-width:850px){
+  .teacher-app .sub-nav{gap:0}
+  .teacher-app .sub-nav a{flex:0 0 33.333%;justify-content:center}
+}
+@media(max-width:480px){
+  .teacher-app .sub-nav a{font-size:11px;gap:3px;padding-inline:1px}
+  .teacher-app .sub-nav svg{width:13px;height:13px}
+}
+@media(max-width:370px){.teacher-app .sub-nav svg{display:none}}

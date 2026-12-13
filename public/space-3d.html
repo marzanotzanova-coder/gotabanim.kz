@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Кеңістік · GoTAB</title>
+<link rel="stylesheet" href="gotab.css">
+<link rel="stylesheet" href="space-3d.css?v=20261213">
+</head>
+<body class="space-page">
+<nav class="space-header" aria-label="Навигация"><a href="dashboard.html">← Кабинетке оралу</a><span>5–11-сыныптар</span></nav>
+<main>
+<div class="space-wait" role="status">Қолжетімділік тексерілуде…</div>
+<div id="gq-space" inert lang="kk">
+
+<div class="gq-main">
+ <div class="gq-top">
+  <div class="gq-badge"><strong>GoTAB</strong><span>3D Кеңістік</span></div>
+  <div class="gq-grades" role="group" aria-label="Сынып"><span>Сынып</span></div>
+  <button class="gq-extra" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/></svg>Гиперкуб</button>
+ </div>
+ <div class="gq-lab">
+  <canvas class="gq-bg" aria-hidden="true"></canvas>
+  <div class="gq-copy">
+   <div class="gq-options" role="group" aria-label="Тақырып"><button type="button"></button><button type="button"></button></div>
+   <div class="gq-head" aria-live="polite"><div class="gq-code"></div><h2></h2></div>
+   <p class="gq-desc"></p>
+   <div class="gq-results" aria-live="polite"><div class="gq-equation"></div><div class="gq-detail"></div></div>
+   <label class="gq-slider"><span class="gq-caption"><span></span><output></output></span><input type="range" min="1" max="8" value="4" step="1"></label>
+  </div>
+  <div class="gq-stage">
+   <canvas class="gq-canvas" role="img" aria-label="Математикалық модель"></canvas>
+   <button type="button" class="gq-hit" aria-label="Модельді бағыт пернелерімен айналдыру, Enter арқылы қаңқасын ашу"></button>
+   <div class="gq-note" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="gq-btm">
+  <span class="gq-index"></span>
+  <div class="gq-tools">
+   <button type="button" class="gq-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M2 12h20"/></svg><span>Қаңқаны ашу</span></button>
+   <button type="button" class="gq-spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><path d="M3 10a9 9 0 0 1 12-7m6 11a9 9 0 0 1-12 7"/></svg><span>Айналдыру</span></button>
+   <button type="button" class="gq-reset" aria-label="Бастапқы қалыпқа қайтару"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg></button>
+  </div>
+ </div>
+</div>
+<div class="gq-bonus" hidden>
+<button type="button" class="gq-return">← Сабақтарға оралу</button>
+<div id="gt-structure" lang="kk">
+
+<div class="space">
+ <canvas class="ground" aria-hidden="true"></canvas>
+ <canvas class="mesh" role="img" aria-label="Тессеракттың үшөлшемді проекциясы"></canvas>
+ <div class="top"><strong>GoTAB</strong><span>3D Кеңістік</span></div>
+ <button type="button" class="target" aria-label="Денені айналдыру үшін бағыт пернелерін, қаңқасын ашу үшін Enter пернесін бас"></button>
+ <div class="info">
+  <div aria-live="polite">
+   <div class="tag"></div><h2></h2>
+   <div class="stats"><div><b class="vertices"></b>төбе</div><div><b class="edges"></b>қыр</div></div>
+  </div>
+  <button class="details" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M2 12h20"/></svg><span>Қаңқаны ашу</span></button>
+ </div>
+ <div class="status" aria-live="polite"></div>
+ <div class="controls">
+  <div class="group" role="group" aria-label="Өлшем саны"></div>
+  <div class="tools">
+   <button type="button" class="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><path d="M3 10a9 9 0 0 1 12-7m6 11a9 9 0 0 1-12 7"/></svg><span>Айналдыру</span></button>
+   <button type="button" class="home" aria-label="Бастапқы қалыпқа қайтару"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg></button>
+  </div>
+ </div>
+</div>
+
+</div>
+</div>
+
+</div>
+
+</main>
+<script src="supabase.js"></script>
+<script src="supabase-client.js?v=20261213-space"></script>
+<script defer src="activity.js?v=20261208"></script>
+<script src="lab-paywall.js?v=20261213"></script>
+<script>
+(async () => {
+  const user = await labGate();
+  if (!user) return;
+  if (user.email === ADMIN_EMAIL) GoTABMarkPaid();
+  const lessons = document.getElementById('gq-space');
+  let started = false;
+  function syncAccess() {
+    const allowed = document.body.classList.contains('is-paid') && !document.getElementById('subscriptionGate');
+    lessons.inert = !allowed;
+    if (!allowed || started) return;
+    started = true;
+    const script = document.createElement('script');
+    script.src = 'space-3d.js?v=20261213';
+    script.onerror = () => { lessons.textContent = 'Модельдер жүктелмеді. Бетті жаңартып көріңіз.'; };
+    document.body.append(script);
+  }
+  new MutationObserver(syncAccess).observe(document.body, {childList:true, attributes:true, attributeFilter:['class']});
+  syncAccess();
+})().catch(() => {document.querySelector('.space-wait').textContent = 'Байланысты тексеріп, бетті жаңартыңыз.';});
+</script>
+</body>
+</html>

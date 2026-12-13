@@ -2,6 +2,22 @@
 // Used by the search bar on the home page.
 window.GoTABSearch = (() => {
   const SUBJ = { math: 'Математика', algebra: 'Алгебра', geometry: 'Геометрия', math_emn: 'Математика (ЖМБ)', algebra_emn: 'Алгебра (ЖМБ)', geometry_emn: 'Геометрия (ЖМБ)' };
+  const SPACE = [
+    ["Жай бөлшектерді көбейту", "5-сынып · Математика"],
+    ["Жай бөлшектерді бөлу", "5-сынып · Математика"],
+    ["Жақшаны ашу", "6-сынып · Математика"],
+    ["Периметр өрнегі", "6-сынып · Математика"],
+    ["Жиілік алқабы", "7-сынып · Алгебра"],
+    ["Теңбүйірлі үшбұрыш", "7-сынып · Геометрия"],
+    ["Квадрат теңдеуге келтіру", "8-сынып · Алгебра"],
+    ["Тікбұрышты үшбұрыш", "8-сынып · Геометрия"],
+    ["Кемімелі геометриялық прогрессия", "9-сынып · Алгебра"],
+    ["Ұқсас үшбұрыштар", "9-сынып · Геометрия"],
+    ["Бернулли формуласы", "10-сынып · Алгебра"],
+    ["Екі жазықтықтың бұрышы", "10-сынып · Геометрия"],
+    ["Иррационал теңсіздік", "11-сынып · Алгебра"],
+    ["Түзу мен жазықтық арасындағы бұрыш", "11-сынып · Геометрия"],
+  ];
   const LABS = [
     ['Пирамида және оның қимасы', 'пирамида қима жазықтық табан төбе стереометрия', 'lab-pyramid.html'],
     ['Куб және оның қимасы', 'куб қима жазықтық алтыбұрыш бесбұрыш трапеция стереометрия', 'lab-cube.html'],
@@ -30,6 +46,8 @@ window.GoTABSearch = (() => {
     return {
       lessons: lessons.filter(l => hit(l.title + ' ' + l.topic + ' ' + l.grade + '-сынып ' + SUBJ[l.subject], words)).slice(0, 12)
         .map(l => ({ title: l.title, meta: `${l.grade}-сынып · ${SUBJ[l.subject] || ''} · ${l.lesson_num}-сабақ`, href: `content.html?grade=${l.grade}&subject=${encodeURIComponent(l.subject)}#sabak-${l.lesson_num}` })),
+      space: SPACE.map(([title, meta], i) => ({title, meta, href: 'space-3d.html?lesson=' + i}))
+        .filter(row => hit('3D Кеңістік ' + row.title + ' ' + row.meta, words)),
       labs: LABS.filter(([t, k]) => hit(t + ' ' + k, words)).map(([t, , h]) => ({ title: t, meta: 'Виртуалды зертхана', href: h })),
       games: GAMES.filter(([t, k]) => hit(t + ' ' + k, words)).map(([t, , h]) => ({ title: t, meta: 'Ойын', href: h }))
         .concat(quizzes.filter(q => hit(q.title + ' ' + (q.theme || ''), words)).slice(0, 6).map(q => ({ title: q.title, meta: 'Викторина', href: 'games.html' }))),

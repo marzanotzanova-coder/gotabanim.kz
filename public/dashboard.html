@@ -71,11 +71,12 @@
 .hero-btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
 .hero-btn svg,.hm-ic{width:18px;height:18px;flex-shrink:0}
 .teacher-app .sub-nav{display:none} /* on the home page the sections live inside the banner */
-.hero-nav{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:24px}
+.hero-nav{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:24px}
 .hero-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 8px;min-height:92px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-weight:800;font-size:14px;text-align:center;transition:background .2s,transform .2s;backdrop-filter:blur(6px)}
 .hero-nav a:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
 .hero-nav svg{width:26px;height:26px;flex-shrink:0}
-@media(max-width:760px){.hero-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hero-nav a{flex-direction:row;justify-content:flex-start;gap:8px;min-height:56px;font-size:13px;padding:10px 10px}.hero-nav a:last-child{grid-column:1/-1}.hero-nav svg{width:22px;height:22px}}
+@media(min-width:761px) and (max-width:990px){.hero-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.hero-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hero-nav a{flex-direction:row;justify-content:flex-start;gap:8px;min-height:56px;font-size:13px;padding:10px 10px}.hero-nav svg{width:22px;height:22px}}
 .hero-sub{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(16,185,129,.25);border:1px solid rgba(110,231,183,.5);font-size:12px;font-weight:800}
 /* quick start: one row per subject, a small chip per grade opens the lessons straight away */
 .hm-block{margin-top:26px}
@@ -177,7 +178,7 @@
 .cab-del svg{width:17px;height:17px}
 @media(max-width:760px){.hero{padding:26px 22px}.hero-ava{width:54px;height:54px;font-size:19px}.hero-top{gap:12px}.cab-grid{grid-template-columns:1fr}.pk-row{flex-direction:column;align-items:flex-start;gap:10px}.pk-name{width:auto}}
 </style>
-<link rel="stylesheet" href="teacher-theme.css?v=20261102">
+<link rel="stylesheet" href="teacher-theme.css?v=20261213-space">
 <script src="teacher-ui.js?v=20261102" defer></script>
 <link rel="stylesheet" href="teacher-cabinet.css?v=20261112-home">
 <script src="teacher-cabinet.js?v=20261114-emn"></script>
@@ -207,6 +208,7 @@
     Ойындар
   </a>
   <a href="labs.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6M10 3v6L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20l-6-11V3"/></svg>Зертхана</a>
+  <a href="space-3d.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/></svg>3D Кеңістік</a>
   <a href="animations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4zM9 8l7 4-7 4z"/></svg>Анимациялар</a>
 </div>
 
@@ -238,6 +240,7 @@
       <a href="visuals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Көрнекіліктер</a>
       <a href="games.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>Ойындар</a>
       <a href="labs.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20l-6-11V3"/></svg>Зертхана</a>
+      <a href="space-3d.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/></svg>3D Кеңістік</a>
       <a href="animations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Анимациялар</a>
     </nav>
   </section>
@@ -387,7 +390,7 @@ async function showFreeLessons() {
     if (q.length < 2) { box.hidden = true; return; }
     let res; try { res = await GoTABSearch.find(q); } catch (_) { return; }
     if (id !== serial || !res) return;
-    const groups = [['Сабақтар', res.lessons], ['Зертхана', res.labs], ['Ойындар', res.games], ['Көрнекіліктер', res.visuals]].filter(g => g[1].length);
+    const groups = [['Сабақтар', res.lessons], ['Зертхана', res.labs], ['3D Кеңістік', res.space || []], ['Ойындар', res.games], ['Көрнекіліктер', res.visuals]].filter(g => g[1].length);
     box.innerHTML = groups.length ? groups.map(([name, list]) => `<div class="sr-group"><h3>${name} · ${list.length}</h3>${list.map(r => `<a class="sr-item" href="${r.href}"><b>${mark(r.title, q)}</b><span>${esc(r.meta)}</span></a>`).join('')}</div>`).join('')
       : `<div class="sr-empty">«${esc(q)}» бойынша ештеңе табылмады. Басқа сөзбен іздеп көріңіз.</div>`;
     box.hidden = false;
@@ -483,7 +486,7 @@ async function logout() {
   window.location.href = 'index.html';
 }
 </script>
-<script src="site-search.js?v=20261114-emn"></script>
+<script src="site-search.js?v=20261213-space"></script>
 <script src="math-bg.js"></script>
 <script src="hero-glitter.js?v=20261112"></script>
 </body>

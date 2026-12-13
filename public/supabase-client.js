@@ -110,7 +110,7 @@ window.GoTABGradeDeadline=async function(grade=null){
 function gotabScope(){
   const page=location.pathname.split('/').pop(), p=new URLSearchParams(location.search);
   if(page==='content.html') return p.get('subject')==='informatics' ? undefined : Number(p.get('grade')||5);
-  if(['visuals.html','games.html','quiz-maker.html','quiz-play.html','labs.html','lab-pyramid.html','lab-cube.html','lab-polyhedra.html','lab-distance.html','lab-sqrt.html','animations.html'].includes(page))return null;
+  if(['visuals.html','games.html','quiz-maker.html','quiz-play.html','labs.html','lab-pyramid.html','lab-cube.html','lab-polyhedra.html','lab-distance.html','lab-sqrt.html','space-3d.html','animations.html'].includes(page))return null;
   return undefined;
 }
 window.GoTABRecheckPaid=async function(){
@@ -131,12 +131,12 @@ window.GoTABPayGate=async function(){
 // Server-clock subscription deadline, including tabs left open overnight.
 (async function watchSubscription(){
   const page=location.pathname.split('/').pop();
-  if(!['content.html','visuals.html','games.html','quiz-maker.html','quiz-play.html','labs.html','lab-pyramid.html','lab-cube.html','lab-polyhedra.html','lab-distance.html','lab-sqrt.html'].includes(page))return;
+  if(!['content.html','visuals.html','games.html','quiz-maker.html','quiz-play.html','labs.html','lab-pyramid.html','lab-cube.html','lab-polyhedra.html','lab-distance.html','lab-sqrt.html','space-3d.html'].includes(page))return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session || session.user.email===ADMIN_EMAIL)return;
   const catalogPage=['content.html','games.html','labs.html'].includes(page);
   let deadline=0,timer,pending=false,known=null,current=null,retry=null;
-  const info=new URLSearchParams(location.search).get('subject')==='informatics';
+  const info=page!=='space-3d.html'&&new URLSearchParams(location.search).get('subject')==='informatics';
   const gate=document.createElement('div');gate.id='subscriptionGate';
   gate.style.cssText='position:fixed;inset:68px 0 0;z-index:9000;background:#f4f7fbf5;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center';
   const card=document.createElement('div');card.style.cssText='background:white;border:1px solid #dfe7f2;border-radius:20px;padding:32px;max-width:440px;box-shadow:0 12px 40px #17365d12';

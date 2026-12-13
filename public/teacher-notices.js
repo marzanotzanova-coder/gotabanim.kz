@@ -6,7 +6,7 @@
   const page = location.pathname.split('/').pop();
   if (!['dashboard.html', 'content.html', 'visuals.html', 'games.html', 'animations.html',
     'labs.html', 'quiz-maker.html', 'quiz-play.html', 'lab-pyramid.html', 'lab-cube.html',
-    'lab-polyhedra.html', 'lab-distance.html', 'lab-sqrt.html'].includes(page)) return;
+    'lab-polyhedra.html', 'lab-distance.html', 'lab-sqrt.html', 'space-3d.html'].includes(page)) return;
 
   const visible = () => document.visibilityState !== 'hidden' ? Promise.resolve() : new Promise(resolve => {
     function resume() {
