@@ -51,7 +51,8 @@ let allowed=false;
 const worldEnv={...env,document:{...env.document,getElementById:id=>id==='subscriptionGate'?null:q(id),
  body:{classList:{contains:()=>allowed}}},clearTimeout:noop,cancelAnimationFrame:()=>frame=null};
 env.window.removeEventListener=noop;
-vm.runInNewContext(fs.readFileSync('public/math-world.js','utf8'),worldEnv);
+vm.runInNewContext(fs.readFileSync('public/math-world.js','utf8').replace('window.GoTABWorld={',
+  'window.cameraState=()=>({scene,view,hits});window.GoTABWorld={'),worldEnv);
 const world=env.window.GoTABWorld;
 const enter=()=>q('.gq-enter').onclick({currentTarget:q('.gq-enter')});
 const action=name=>q('[data-action="'+name+'"]').onclick();
@@ -88,6 +89,29 @@ for(const width of [1024,320]){
         hit.onpointermove({clientX:dst.x,clientY:dst.y,pointerId:1});
         hit.onpointerup({pointerId:1});
         assert.equal(current().v,answers[id],id+' handle');
+      }
+      if(id===9){
+        const canvas=q('canvas');
+        canvas.clientWidth=width;
+        for(let k=2;k<=5;k++){
+          set(k);enter();tick(55);
+          action('build');tick(44);
+          const {scene,view,hits}=env.window.cameraState();
+          const [a,b,c,d,e,f]=scene.points;
+          assert.ok(a[2]<view.pos[2] && view.pos[2]<d[2], 'camera between triangles');
+          assert.ok(Math.abs((b[0]-a[0])/(e[0]-d[0])-k)<1e-6);
+          assert.ok(Math.abs((c[1]-a[1])/(f[1]-d[1])-k)<1e-6);
+          assert.equal(hits.map(h=>h.stop.label).join(''),'A′B′C′');
+          for(let i=0;i<3;i++){
+            canvas.onpointerdown({pointerId:1,clientX:20,clientY:110});
+            canvas.onpointermove({pointerId:1,clientX:20+Math.PI/(3*.0055),clientY:110});
+            canvas.onpointerup({pointerId:1});tick(1);
+          }
+          assert.equal(env.window.cameraState().hits.map(h=>h.stop.label).join(''),'ABC');
+          world.close();
+        }
+        canvas.clientWidth=1024;
+        click('reset');
       }
       enter();
       assert.ok(dialog.open);

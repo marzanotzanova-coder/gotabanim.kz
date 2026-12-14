@@ -186,6 +186,37 @@ function makeScene(name){
    site(id,'ABCDE'[i],[x,wave?sin(x):x*x+c,0]);
   });
   gate=[0,0,-8];home=[0,.45,5.8];
+ }else if(lesson.id===9){
+  // Place the two similar triangles on parallel planes about a common centroid.
+  // Only their separation is illustrative. The corresponding edges keep ratio k.
+  const k=lesson.v,depth=4.2;
+  formula=lesson.formula;
+  function triangle(offset,scale,z,c){
+   const nodes=lesson.model.nodes.slice(offset,offset+3);
+   const center=[0,1].map(j=>nodes.reduce((sum,n)=>sum+n.p[j],0)/3);
+   const ids=nodes.map(({p,label})=>stop([(p[0]-center[0])*scale,(p[1]-center[1])*scale,z],label,p));
+   closed(ids,c,2.2,true);face(ids,c,.14);
+   return ids;
+  }
+  const far=triangle(0,1.5,-depth,color);
+  stage(1);
+  const nearEnd=triangle(3,1.5,depth,gold);
+  stage(2);
+  far.forEach((a,i)=>{
+   const j=(i+1)%3;
+   line(a,nearEnd[i],'#bca4ff',1.8,true);
+   face([a,far[j],nearEnd[j],nearEnd[i]],i===1?'#a78aff':color,.065);
+   for(let n=1;n<6;n++){
+    const along=ids=>blend(points[ids[i]],points[ids[j]],n/6);
+    segment(along(far),along(nearEnd),color,.3);
+   }
+  });
+  for(let n=1;n<16;n++){
+   const section=far.map((a,i)=>point(blend(points[a],points[nearEnd[i]],n/16)));
+   closed(section,n%4?color:mint,n%4?.45:1);
+  }
+  home=[0,0,depth-5.5/k];
+  gate=[3.2,2.4,-depth];
  }else{
   const m=lesson.model;
   formula=lesson.formula;
@@ -484,7 +515,6 @@ function lessonPhase(id,m,e,i){
   case 4:return e.width>2?2:e.col==='#ffc675'?1:0;
   case 5:case 18:return cut(3,9);
   case 6:return i<12?0:i<16?1:2;
-  case 9:return cut(3,6);
   case 10:return cut(2,6);
   case 11:return cut(5,10);
   case 12:return cut(11,91);
@@ -585,7 +615,8 @@ function diagram(name,id){
 const tip=find('.mw-tip'),expression=find('.mw-expression'),pointsBar=find('.mw-points');
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(!!on));
 const primary={7:'waves',8:'infinity',13:'box',14:'cube',15:'fractions',21:'parabola',26:'cone',27:'sphere'};
-const homeView=()=>({pos:scene.home,yaw:-.15,pitch:.085});
+const similarTriangles=()=>world==='lesson'&&lesson.id===9;
+const homeView=()=>({pos:scene.home,yaw:similarTriangles() ? 0 : -.15,pitch:.085});
 const panel=find('.mw-case'),steps=find('.mw-steps');
 const stepButtons=[0,1,2].map(i=>{
  const b=document.createElement('button');b.type='button';b.onclick=()=>{
@@ -679,6 +710,10 @@ function manual(){
  setFilm(false);stopGyro();moving=null;fade=0;entry=false;
 }
 function hint(){
+ if(similarTriangles()){
+  tip.textContent='Алдыңда A′B′C′, артыңда ABC. Екеуін салыстыру үшін экранды сүйре.';
+  return;
+ }
  tip.textContent=world==='cube'?'A нүктесін, содан кейін C₁ нүктесін таңда.':'Айналаға қарау үшін экранды сүйре.';
 }
 function launch(name){
@@ -737,7 +772,9 @@ function visit(stop){
   }
   key('ride').hidden=!journey||hypot(...diff(p,scene.points[journey[0].id]))<.1;
   const target=overview();
-  if(!journey&&['cube','box','hyper'].includes(world)){
+  if(!journey&&similarTriangles()){
+   Object.assign(target,look(scene.home,[0,0,p[2]]),{zoom:1});
+  }else if(!journey&&['cube','box','hyper'].includes(world)){
    const pos=p.map(n=>-n*.45);
    Object.assign(target,look(pos,p),{zoom:1});
   }
@@ -764,6 +801,11 @@ function frameStep(now){
  }else if(moving){
   const {from,to,start,duration,through}=moving,t=smooth((clock-start)/duration);
   view={pos:blend(from.pos,to.pos,t),zoom:mix(from.zoom||1,to.zoom||1,t),yaw:angle(from.yaw,to.yaw,t),pitch:mix(from.pitch,to.pitch,t)};
+  if(entry&&similarTriangles()){
+   // Line up with the small opening before crossing its plane, even at k = 5.
+   const align=smooth(t/.68);
+   for(let j=0;j<2;j++)view.pos[j]=mix(from.pos[j],to.pos[j],align);
+  }
   if(through)fade=smooth((t-.68)/.32);
   else if(entry)fade=max(0,fade-3*dt);
   if(t>=1){
