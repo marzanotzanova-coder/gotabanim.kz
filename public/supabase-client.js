@@ -177,6 +177,14 @@ window.GoTABPayGate=async function(){
   function guardAction(e){
     if(e.target.closest('#subscriptionGate,.top-nav,.pay-modal-overlay,.modal-overlay'))return;
     const action=e.target.closest('[data-dl-ppt],[data-dl-qmj],[data-dl-vid],[data-dl-all],[data-extra-file],.sticker-item,.btn-dl-set');
+    // Only the configured gift lesson can use these document buttons without a subscription.
+    // The lesson handler and storage policy still independently enforce access.
+    const giftAction=action?.matches('[data-dl-ppt],[data-dl-qmj],[data-dl-all]');
+    const giftLesson=giftAction&&action.closest('.lesson-unit.gift-lesson[data-lesson-num]');
+    if(page==='content.html'&&giftLesson){
+      const params=new URLSearchParams(location.search);
+      if(window.isGotabFreeLesson?.(params.get('subject')||'',Number(params.get('grade')),Number(giftLesson.dataset.lessonNum)))return;
+    }
     const gameAction=page==='games.html'&&e.target.closest('.btn-fgplay,.btn-qgplay,.qgcard,.gtype-mini,.btn-create-big');
     const labAction=page==='labs.html'&&e.target.closest('.btn-lab-use');
     if((action||gameAction||labAction) && known===null){
