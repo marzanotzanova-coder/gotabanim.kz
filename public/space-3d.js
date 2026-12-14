@@ -167,20 +167,41 @@ function saveView(view) {
  ['Бөлу','Жай бөлшектерді бөлу','5.1.2.23','Бүтін дөңгелек 12 тең бөлікке бөлінді. Боялған бөлікке неше ширек сыяды?','Ширек саны',1,4,3,-.25,.83],
  ['Өрнек','Жақшаны ашу','6.2.1.9','Үш қатардың әрқайсысында x көк және 2 алтын текше бар. Барлық текшені екі тәсілмен сана.','Көк текшелер саны, x',1,6,4,-.42,.34],
  ['Есеп','Периметр өрнегі','6.5.2.4','Бақшаның ені x м, ұзындығы одан 3 м артық. Оны қоршау үшін қанша метр тор керек?','Ені, x',2,8,5,-.39,.78],
- ['Алгебра','Жиілік алқабы','7.3.3.6','Оқушылардың бақылау жұмысынан алған бағалары көрсетілген. «4» алғандар санын өзгерт.','«4» алғандар саны',1,10,7,-.19,.15],
- ['Геометрия','Теңбүйірлі үшбұрыш','7.1.1.23','AB = AC, ал BC = 8. A төбесінен жүргізілген биіктік табанды қалай бөледі?','AD биіктігі',2,8,6,-.28,.16],
- ['Алгебра','Квадрат теңдеуге келтіру','8.2.2.7','Тіктөртбұрыштың ұзындығы енінен 2 см артық. Ауданы белгілі болса, ені қандай?','Ауданы, см²',1,7,4,-.32,.38],
- ['Геометрия','Тікбұрышты үшбұрыш','8.1.3.6','Гипотенуза 10-ға тең. Сүйір бұрыш өзгергенде оған қарсы жатқан катет қалай өзгереді?','Сүйір бұрыш, α',1,3,2,-.21,.18],
- ['Алгебра','Кемімелі геометриялық прогрессия','9.2.3.8','Алғашқы бөлік бүтіннің жартысына тең. Әр келесі бөлік алдыңғысынан екі есе кіші. Қанша бөлігі қалды?','Қосылғыштар саны',1,8,5,-.34,.37],
- ['Геометрия','Ұқсас үшбұрыштар','9.1.4.17','Кіші үшбұрыштың ауданы 6. Қабырғаларды k есе ұзартсақ, аудан неше есе артады?','Ұқсастық коэффициенті, k',2,5,3,-.38,.27],
- ['Алгебра','Бернулли формуласы','10.3.2.7','Әділ монетаны үш рет лақтырғанда елтаңба дәл k рет түсуі үшін 8 жолдың нешеуі қолайлы?','Елтаңба саны, k',0,3,2,-.25,.08],
- ['Геометрия','Екі жазықтықтың бұрышы','10.3.4','Екі жазықтық ортақ түзу бойымен қиылысады. Бұрышты өзгертіп, оларды перпендикуляр ет.','Екіжақты бұрыш',15,90,60,-.58,.42],
- ['Алгебра','Иррационал теңсіздік','11.2.2.5','Көк қисықтың қай бөлігі алтын түзуден жоғары жатпайды? Шешімді x осінен қара.','Оң жақтағы сан, a',0,4,3,-.22,.16],
- ['Геометрия','Түзу мен жазықтық арасындағы бұрыш','11.4.5','AB = 4, BC = 3. Биіктік өзгергенде AC₁ диагоналі мен оның AC проекциясы арасындағы бұрыш қалай өзгереді?','CC₁ биіктігі',1,8,5,-.52,.37]
+ ['Жиілік','Жиілік алқабы','7.3.3.6','Оқушылардың бақылау жұмысынан алған бағалары көрсетілген. «4» алғандар санын өзгерт.','«4» алғандар саны',1,10,7,-.19,.15],
+ ['Теңбүйірлі','Теңбүйірлі үшбұрыш','7.1.1.23','AB = AC, ал BC = 8. A төбесінен жүргізілген биіктік табанды қалай бөледі?','AD биіктігі',2,8,6,-.28,.16],
+ ['Теңдеу','Квадрат теңдеуге келтіру','8.2.2.7','Тіктөртбұрыштың ұзындығы енінен 2 см артық. Ауданы белгілі болса, ені қандай?','Ауданы, см²',1,7,4,-.32,.38],
+ ['Синус','Тікбұрышты үшбұрыш','8.1.3.6','Гипотенуза 10-ға тең. Сүйір бұрыш өзгергенде оған қарсы жатқан катет қалай өзгереді?','Сүйір бұрыш, α',1,3,2,-.21,.18],
+ ['Қосынды','Кемімелі геометриялық прогрессия','9.2.3.8','Алғашқы бөлік бүтіннің жартысына тең. Әр келесі бөлік алдыңғысынан екі есе кіші. Қанша бөлігі қалды?','Қосылғыштар саны',1,8,5,-.34,.37],
+ ['Ұқсастық','Ұқсас үшбұрыштар','9.1.4.17','Кіші үшбұрыштың ауданы 6. Қабырғаларды k есе ұзартсақ, аудан неше есе артады?','Ұқсастық коэффициенті, k',2,5,3,-.38,.27],
+ ['Бернулли','Бернулли формуласы','10.3.2.7','Әділ монетаны үш рет лақтырғанда елтаңба дәл k рет түсуі үшін 8 жолдың нешеуі қолайлы?','Елтаңба саны, k',0,3,2,-.25,.08],
+ ['Жазықтықтар','Екі жазықтықтың бұрышы','10.3.4','Екі жазықтық ортақ түзу бойымен қиылысады. Бұрышты өзгертіп, оларды перпендикуляр ет.','Екіжақты бұрыш',15,90,60,-.58,.42],
+ ['Теңсіздік','Иррационал теңсіздік','11.2.2.5','Көк қисықтың қай бөлігі алтын түзуден жоғары жатпайды? Шешімді x осінен қара.','Оң жақтағы сан, a',0,4,3,-.22,.16],
+ ['Проекция','Түзу мен жазықтық арасындағы бұрыш','11.4.5','AB = 4, BC = 3. Биіктік өзгергенде AC₁ диагоналі мен оның AC проекциясы арасындағы бұрыш қалай өзгереді?','CC₁ биіктігі',1,8,5,-.52,.37],
+ // IDs 0–13 stay stable for saved views and search links.
+ ['Куб','Кубтың жазбасы','Геометрия','Алты шаршыны бүкте. Қай екеуі кубтың қарама-қарсы жақтарына айналады?','Бүктеу бұрышы',0,90,36,-.48,.53,3],
+ ['Бөлшек','Ыдыстағы үлес','Математика','Ыдысқа 8 литр су сыяды. Әр бөлік бір литрге тең. Су деңгейін өзгерт.','Су мөлшері',0,8,3,-.48,.32],
+ ['Таразы','Теңдеуді таразымен шешу','Математика','Сол жақта x кг жүк пен екі 1 кг кіртас, оң жақта 7 кг жүк тұр. Таразыны теңестір.','Белгісіз жүк, x',1,8,3,-.18,.16],
+ ['Симметрия','Центрлік симметрия','Геометрия','Күлгін үшбұрышты O нүктесінің айналасында бұр. A мен A′ қай кезде O-дан бірдей қашықтықта, бір түзудің екі жағында жатады?','Бұрылу бұрышы',0,180,60,-.09,.14,5],
+ ['Медиана','Үшбұрыштың медианасы','Геометрия','BC = 10. D нүктесін табан бойымен жылжыт. AD медиана болуы үшін BD мен DC қандай болуы керек?','BD ұзындығы',1,9,3,-.29,.13],
+ ['Қабырға','Үшбұрыш теңсіздігі','Геометрия','Екі қабырға 3 және 5 бірлік. Арасындағы бұрышты өзгерт. Үшінші қабырғаның ұзындығын бақыла.','Екі қабырға арасындағы бұрыш',0,180,55,-.22,.22,5],
+ ['Пифагор','Пифагор теоремасы','Геометрия','Бір катет 3-ке тең. Екінші катетті ұзартып, үш квадраттың аудандарын салыстыр.','Екінші катет, b',1,8,3,-.15,.16],
+ ['Парабола','Парабола және түбірлер','Алгебра','y = x² + c параболасын жоғары-төмен жылжыт. Оның x осімен қиылысу нүктелерін бақыла.','Бос мүше, c',-4,4,-2,0,.08],
+ ['Гомотетия','Бесбұрыштың гомотетиясы','Геометрия','Бесбұрышты O центрінен үлкейт. Сәйкес төбелер бір сәуледе қалады. Аудан қалай өзгереді?','Коэффициент, k',1,5,2,-.26,.23],
+ ['Прогрессия','Геометриялық прогрессия','Алгебра','Мұнараның әр жаңа қабатындағы текшелер саны алдыңғысынан төрт есе аз. Төменгі қабатта 64 текше бар.','Қабат саны',1,4,2,-.63,.53],
+ ['Көлбеу','Перпендикуляр мен көлбеу','Геометрия','AH = 4. B нүктесін жазықтық бойымен жылжыт. HB проекциясы өскенде AB қалай өзгереді?','Проекцияның ұзындығы, HB',1,8,5,-.53,.39],
+ ['Айқас','Айқас түзулердің арақашықтығы','Геометрия','Екі түзудің ортақ перпендикуляры AB алтын түспен берілген. Жоғарғы түзуді көтеріп көр.','Жазықтықтар арасы',1,7,3,-.62,.43],
+ ['Конус','Конустың қимасы','Геометрия','Конустың биіктігі 8, табан радиусы 4. Табанға параллель қиманы төбеге қарай жылжыт.','Табаннан биіктік, h',0,8,3,-.48,.28],
+ ['Шар','Шардың қимасы','Геометрия','Радиусы 5 болатын шарды жазықтықпен қи. Қима центрден алыстаған сайын оның ауданы қалай өзгереді?','Центрден қашықтық, d',0,5,2,-.57,.36]
  ];
+ const gradeIndex=i=>Math.floor((i%14)/2);
+ const lessonIds=i=>[2*i,2*i+1,14+2*i,15+2*i];
+ const stepFor=i=>data[i][10]??(i===11?5:1);
+ let playing=false,elapsed=0;
+ const demo=q('.gq-demo');
+
  let id=13,v=5,yaw=-.52,pitch=.37,spin=false,open=false,T=0,chosen=-1,hover=-1,drag=null,w=0,h=0,ox=0,oy=0,r=0,model=null,screen=[],raf=0,prev=0;
- const groups=[...root.querySelectorAll('.gq-options button')],grades=Array.from({length:7},(_,i)=>{let b=document.createElement('button');b.textContent=i+5;b.type='button';b.setAttribute('aria-label',(i+5)+'-сынып');b.onclick=()=>choose(2*i+(i<2?0:id%2));q('.gq-grades').append(b);return b});
- groups.forEach((b,i)=>b.onclick=()=>choose((id>>1)*2+i));
+ const groups=[...root.querySelectorAll('.gq-options button')],grades=Array.from({length:7},(_,i)=>{let b=document.createElement('button');b.textContent=i+5;b.type='button';b.setAttribute('aria-label',(i+5)+'-сынып');b.onclick=()=>choose(lessonIds(i)[id>=14?2+id%2:(i<2?0:id%2)]);q('.gq-grades').append(b);return b});
+ groups.forEach((b,i)=>b.onclick=()=>choose(lessonIds(gradeIndex(id))[i]));
  root.querySelectorAll('button:not(.gq-hit)').forEach(b=>b.classList.add('cursor-interaction'));
  const cyan='#68deff',violet='#a39bff',gold='#ffc675',ice='#cfeeff',dim='#6986c2',mint='#57f1c7';
  const nice=x=>Number(x.toFixed(2)).toString().replace('.',','),frac=(a,b)=>'<span class="frac" aria-label="'+a+' бөлінген '+b+'"><span>'+a+'</span><span>'+b+'</span></span>',gcd=(a,b)=>b?gcd(b,a%b):a,reduced=(a,b)=>a%b===0?String(a/b):frac(a/gcd(a,b),b/gcd(a,b));
@@ -206,6 +227,28 @@ function saveView(view) {
    let last=null;for(let i=0;i<=30;i++){let p=o.map((x,j)=>x+r*(u[j]*cos(i*a/30)+z[j]*sin(i*a/30)));let b=node(...p,'',gold,false,true);if(i)edge(last,b,gold,2.5);last=b}
   }
   function corner(o,x,y,s=.22){const p=(i,j)=>node(...o.map((v,k)=>v+s*(i*x[k]+j*y[k])),'',ice,false,true);let mid=p(1,1);edge(p(1,0),mid,ice);edge(mid,p(0,1),ice)}
+  // A ring shares its sampled vertices with the surface and the cross-section.
+  function ring(y,radius,color,label='',fill=0){
+   const a=Array.from({length:48},(_,i)=>{
+    const phi=2*PI*i/48;
+    return node(radius*cos(phi),y,radius*sin(phi),i===0?label:'',color,!!label&&!i,!!i);
+   });
+   loop(a,color,color===gold?2.6:1);
+   if(fill)face(a,color,fill);
+   return a;
+  }
+  function section(y,radius){
+   const origin=node(0,y,0,'H',gold,y!==0);
+   if(radius>0){
+    const circle=ring(y,radius,gold,'P',.5);
+    edge(origin,circle[0],gold,2.6);
+   }
+   return origin;
+  }
+  function sheet(y,color){
+   plate([[-5,-3],[5,-3],[5,3],[-5,3]].map(([x,z])=>node(x,y,z,'',color,false,true)),color,.12);
+  }
+  let handle=-1,scaleFloor=0;
   if(id===0){
    for(let i=0;i<5;i++)for(let j=0;j<4;j++){
     let on=i<v&&j<3,col=on?gold:j<3?cyan:i<v?violet:dim;
@@ -285,7 +328,7 @@ function saveView(view) {
    edge(p(0,0,''),p(17,0,'x'),ice);edge(p(0,0,''),p(0,4.6,'y'),ice);
    let last;for(let i=0;i<=80;i++){let y=i/20,x=y*y,nd=p(x,y,'',cyan);if(i){edge(last,nd,cyan,2.8);if(y<=v)face([last,nd,p(x,0,''),p(((i-1)/20)**2,0,'')],cyan,.27)}last=nd}
    edge(p(0,v,'a = '+v),p(16,v,''),gold,2.4);let u=p(v*v,v,'('+v*v+'; '+v+')',gold),l=p(v*v,0,'',mint);edge(u,l,gold,1.5,true);edge(p(0,0,''),l,mint,4);out='√x ≤ '+v;detail=v?'Шешімі  x ∈ [0; '+v*v+']':'Шешімі  x = 0';
-  }else{
+  }else if(id===13){
    let up=v/2,lo=-up;
    const points=[];for(let y of [lo,up])for(let [i,[x,z]] of [[-2,1.5],[2,1.5],[2,-1.5],[-2,-1.5]].entries())points.push(node(x,y,z,'ABCD'[i]+(y===up?'₁':''),y===up?violet:cyan,true));
    plate(points.slice(0,4),cyan,.32);plate(points.slice(4),violet,.14);
@@ -294,10 +337,145 @@ function saveView(view) {
    angle=atan2(v,5);arc([-2,lo,1.5],1.2,angle,[.8,0,-.6]);corner([2,lo,-1.5],[-.8,0,.6],[0,1,0],.32);
    text([-2+1.34*cos(angle/2),lo+1.68*sin(angle/2),1.5-1.008*cos(angle/2)],'α',gold);
    out='tan α = '+v+' / 5';detail='AC = 5  ·  α '+(v===5?'= ':'≈ ')+nice(angle/rad)+'°';
+  }else if(id===14){
+   const a=v*rad,c=2*cos(a),s=2*sin(a);
+   const panel=(pts,col,name)=>{const p=pts.map(q=>node(...q,name,col));plate(p,col,.28);return p};
+   panel([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]],cyan,'Табан');
+   for(const k of [-1,1]){
+    panel([[k,0,-1],[k,0,1],[k*(1+c),s,1],[k*(1+c),s,-1]],violet,'Бүйір жағы');
+    panel([[-1,0,k],[1,0,k],[1,s,k*(1+c)],[-1,s,k*(1+c)]],mint,'Бүйір жағы');
+   }
+   const y=s+2*sin(2*a),z=-1-c-2*cos(2*a);
+   panel([[-1,s,-1-c],[1,s,-1-c],[1,y,z],[-1,y,z]],gold,'Қақпақ');
+   handle=node(0,y,z,'Қақпақтың шеті',gold);value=v+'°';
+   out='S = 6a² = 24';detail=v===90?'Куб жабылды. Қыры 2, көлемі 8.':'Қыры 2 болатын алты шаршының жалпы ауданы өзгермейді.';
+  }else if(id===15){
+   block(-1.55,0,-1.55,3.1,4,3.1,cyan,'Ыдыс',.07);
+   if(v)block(-1.5,0,-1.5,3,v/2,3,mint,'Су',.31);
+   for(let i=1;i<8;i++){
+    const y=i/2;
+    edge(node(-1.55,y,1.55,'',dim,false,true),node(1.55,y,1.55,'',dim,false,true),dim,1,true);
+   }
+   handle=node(1.55,v/2,1.55,'Су деңгейі',gold);
+   edge(handle,node(-1.55,v/2,1.55,'',gold),gold,3);
+   value=v+' л';out=frac(v,8)+' = '+nice(v/8*100)+'%';
+   detail='Бос орын '+(8-v)+' л. Толған үлес — '+(v===0?'0':v===8?'1':(v/gcd(v,8))+'/'+(8/gcd(v,8)))+'.';
+  }else if(id===16){
+   const a=(v-5)*.086,x=3*cos(a),y=3*sin(a);
+   block(-.15,-2.4,-.14,.3,2.4,.28,dim,'Тірек');
+   block(-1,-2.6,-.5,2,.2,1,cyan,'Тұғыр');
+   const left=node(-x,-y,0,'Сол жақ',cyan),right=node(x,y,0,'Оң жақ',mint);
+   edge(left,right,v===5?mint:ice,4);node(0,0,0,'Тірек нүктесі',ice);
+   for(const k of [-1,1]){
+    const col=k<0?cyan:mint,px=k*x,py=k*y;
+    block(px-1.25,py-.14,-.75,2.5,.14,1.5,col,'Табақша',.29);
+    for(const side of [-1,1])edge(node(px+side*1.25,py,.74,'',col,false,true),node(px,py+1.94,0,'',col,false,true),col,1);
+   }
+   block(-x-.86,-y,-.37,.95,.16*v+.45,.74,gold,'Белгісіз жүк',.39);
+   for(let i=0;i<2;i++)block(-x+.2,-y+i*.47,-.26,.54,.45,.52,cyan,'1 кг',.31);
+   block(x-.63,y,-.47,1.26,1.42,.94,mint,'7 кг',.32);
+   node(-x-.38,-y+.16*v+.45,.37,'x',gold,true);handle=node(-x-1.25,-y,.75,'Сол жақ табақша',gold);
+   text([x,y+.66,.6],'7 кг');text([-x+.53,-y+1.22,.4],'2 кг');
+   value=v+' кг';out=v+' + 2 '+(v===5?'=':v<5?'&lt;':'&gt;')+' 7';detail=v===5?'Тепе-теңдік орнады. x = 5 кг.':'Массалардың айырмасы '+abs(v-5)+' кг.';
+  }else if(id===17){
+   const o=node(0,0,0,'O',ice,true),a=v*rad;
+   const tri=(t,z,col,suffix)=>[[3,0],[1.1,1.65],[.66,-.48]].map(([x,y],i)=>node(x*cos(t)-y*sin(t),x*sin(t)+y*cos(t),z,'ABC'[i]+suffix,col,true));
+   const p=tri(0,0,cyan,''),u=tri(a,0,violet,'′');plate(p,cyan,.18);plate(u,violet,.36);
+   handle=u[0];edge(o,p[0],cyan,2);edge(o,handle,gold,2.4);arc([0,0,0],.73,a);
+   for(let i=1;i<3;i++)edge(p[i],u[i],mint,1,true);
+   value=v+'°';out='∠AOA′ = '+value;detail=v===180?'O — AA′, BB′, CC′ кесінділерінің ортасы.':'Бұрылу кезінде OA = OA′ = 3.';scaleFloor=3.2;
+  }else if(id===18){
+   const [A,B,C]=prism([[-2,3,'A'],[-5,-3,'B'],[5,-3,'C']],cyan,.56);
+   handle=node(v-5,-3,.28,'D',gold,true);edge(A,handle,gold,2.7);
+   face([A,B,handle],mint,.27);face([A,C,handle],gold,.28);
+   text([v/2-5,-3.65,.28],String(v),mint);text([v/2,-3.65,.28],String(10-v),gold);
+   out='BD : DC = '+v+' : '+(10-v);detail=v===5?'AD — медиана. Екі аудан да 15-ке тең.':'Екі бөліктің аудандары '+3*v+' және '+3*(10-v)+'.';
+  }else if(id===19){
+   const a=v*rad,A=node(0,0,0,'A',ice,true),B=node(5,0,0,'B',cyan,true);
+   handle=node(3*cos(a),3*sin(a),0,'C',gold,true);
+   edge(A,B,cyan,2.6);edge(A,handle,gold,2.7);edge(B,handle,mint,2.2);face([A,B,handle],cyan,.27);
+   arc([0,0,0],.72,a);text([2.5,-.39,0],'5');text([1.5*cos(a)-.35*sin(a),1.5*sin(a)+.35*cos(a),0],'3',gold);
+   value=v+'°';out='BC '+(v===0||v===180?'= ':'≈ ')+nice(hypot(5-3*cos(a),3*sin(a)));
+   detail=v===0||v===180?'Үш нүкте бір түзуде. Үшбұрыш құрылмайды.':'Үшбұрыш үшін 5 − 3 < BC < 5 + 3.';
+  }else if(id===20){
+   const a=3,b=v;
+   const square=(x,y,u,w,col,s)=>{
+    const p=[[x,y],[x+u,y+w],[x+u-w,y+w+u],[x-w,y+u]].map(([X,Y])=>node(X,Y,0,'',col));
+    plate(p,col,.34);text([x+(u-w)/2,y+(w+u)/2,.1],String(s),ice);
+   };
+   square(0,0,0,a,cyan,9);square(b,0,-b,0,gold,b*b);square(0,a,b,-a,mint,9+b*b);
+   handle=node(b,0,0,'B',gold,true);corner([0,0,0],[1,0,0],[0,1,0],.39);
+   out='3² + '+b+'² = '+(9+b*b);detail='Гипотенуза '+(b===4?'5':'√'+(9+b*b)+' ≈ '+nice(hypot(3,b)))+'.';
+  }else if(id===21){
+   const p=(x,y)=>node(x,y,0,'',dim,false,true);
+   for(let i=-3;i<=3;i++)edge(p(i,-4.5),p(i,5),dim,.65);
+   for(let j=-4;j<6;j++)edge(p(-3,j),p(3,j),dim,.65);
+   edge(p(-3,0),p(3,0),ice,1.7);edge(p(0,-4.5),p(0,5),ice,1.7);
+   text([3.2,0,0],'x');text([0,5.3,0],'y');
+   let last;for(let i=-60;i<=60;i++){
+    const x=i/60*sqrt(5-v),cur=p(x,x*x+v);
+    if(i>-60)edge(last,cur,cyan,2.45);last=cur;
+   }
+   handle=node(0,v,0,'Төбе',gold);
+   if(v<0)for(let s of [-1,1])node(s*sqrt(-v),0,0,nice(s*sqrt(-v)),mint,true);
+   out='y = x²'+(v>0?' + '+v:v<0?' − '+abs(v):'');detail=v>0?'Нақты түбір жоқ.':v===0?'Бір түбір бар. x = 0.':'Екі түбір бар. x = ±√'+(-v)+'.';
+  }else if(id===22){
+   const o=node(0,0,0,'O',ice,true);
+   const pentagon=(k,c)=>Array.from({length:5},(_,i)=>{
+    const a=i*2*PI/5;return node((2.2+cos(a))*k,k*sin(a),0,i?'':c===gold?'A′':'A',c,!i);
+   });
+   const p=pentagon(1,cyan),u=pentagon(v,gold);plate(p,cyan,.29);plate(u,gold,.18);
+   u.forEach((a,i)=>edge(o,a,violet,1,true));handle=u[0];scaleFloor=6;
+   out='S′ = '+v*v+'S';detail='OA′ = '+v+' · OA. Периметрлер қатынасы '+v+' : 1.';
+  }else if(id===23){
+   for(let j=0;j<v;j++){
+    const side=8>>j,col=[cyan,violet,mint,gold][j],y=j*(1+.66*T);
+    for(let i=0;i<side;i++)for(let k=0;k<side;k++)
+     block(i-side/2,y,k-side/2,.94,.94,.94,col,'Қабат '+(j+1)+' · '+side*side+' текше',.105);
+   }
+   handle=node(0,(v-1)*(1+.66*T)+.94,0,'Үстіңгі қабат',gold);
+   const counts=[64,16,4,1].slice(0,v);
+   out='S = '+counts.reduce((a,b)=>a+b);detail=counts.join(' + ')+' текше. Еселігі q = ¼.';
+  }else if(id===24){
+   sheet(0,cyan);const A=node(-3,4,0,'A',ice,true),H=node(-3,0,0,'H',mint,true);
+   handle=node(v-3,0,0,'B',gold,true);
+   face([A,H,handle],gold,.21);edge(A,H,mint,2.8);edge(A,handle,gold,2.7);edge(H,handle,ice,2,true);
+   corner([-3,0,0],[1,0,0],[0,1,0],.36);text([-3.47,2,0],'4');
+   out='AB = √'+(16+v*v)+(v===3?' = ':' ≈ ')+nice(hypot(4,v));detail='AH ⟂ HB. Проекция ұзындығы '+v+'.';
+  }else if(id===25){
+   for(const y of [0,v])sheet(y,y?violet:cyan);
+   const A=node(0,0,0,'A',mint,true);handle=node(0,v,0,'B',gold,true);
+   edge(node(-4,0,0,'a',cyan,true),node(4,0,0,'',cyan),cyan,3);
+   edge(node(0,v,-3,'b',violet,true),node(0,v,3,'',violet),violet,3);
+   edge(A,handle,gold,3.2);
+   corner([0,0,0],[1,0,0],[0,1,0],.42);corner([0,v,0],[0,0,1],[0,-1,0],.42);
+   out='d(a, b) = AB = '+v;detail='AB ⟂ a және AB ⟂ b.';
+  }else if(id===26){
+   const a=node(0,8,0,'A',ice,true),base=ring(0,4,cyan,'B',.14),o=node(0,0,0,'O',mint,true);
+   base.forEach((p,i)=>{face([a,p,base[(i+1)%48]],cyan,.085);if(i%4===0)edge(a,p,cyan,1.1)});
+   edge(o,a,ice,1.5,true);edge(o,base[0],mint,2);
+   const radius=(8-v)/2;
+   handle=section(v,radius);
+   out='r = (8 − '+v+') / 2 = '+nice(radius);
+   detail=v===8?'Жазықтық төбе арқылы өтеді. Қима — нүкте.':'Қима ауданы S = '+nice(radius*radius)+'π.';
+  }else if(id===27){
+   for(let j=-4;j<=4;j++)ring(j,sqrt(25-j*j),j===0?mint:dim);
+   for(let k=0;k<8;k++){
+    const a=k*PI/8;let prev;
+    for(let i=0;i<=48;i++){
+     const t=2*PI*i/48,n=node(5*sin(t)*cos(a),5*cos(t),5*sin(t)*sin(a),'',cyan,false,true);
+     if(i)edge(prev,n,cyan,.98);prev=n;
+    }
+   }
+   const o=node(0,0,0,'O',mint,true),r2=25-v*v;
+   handle=section(v,sqrt(r2));edge(o,handle,ice,2,true);
+   if(v&&r2){const p=node(sqrt(r2),v,0,'',gold,false,true);edge(o,p,mint,2.2);corner([0,v,0],[1,0,0],[0,-1,0],.33)}
+   out='r² = 5² − '+v+'² = '+r2;
+   detail=r2?'Қима ауданы S = '+r2+'π.':'Жазықтық шарға бір нүктеде жанасады.';
   }
   let mins=[0,1,2].map(k=>min(...nodes.map(x=>x.p[k]))),maxs=[0,1,2].map(k=>max(...nodes.map(x=>x.p[k]))),center=mins.map((x,i)=>(x+maxs[i])/2);
   unit=max(...nodes.map(a=>hypot(...a.p.map((x,j)=>x-center[j]))));
-  return {nodes,edges,faces,texts,center,unit,out,detail,value}
+  return {nodes,edges,faces,texts,center,unit:max(unit,scaleFloor),out,detail,value,handle}
  }
 
  function glow(b,x,y,r,c){let g=b.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'transparent');b.fillStyle=g;b.fillRect(x-r,y-r,2*r,2*r)}
@@ -366,19 +544,52 @@ function saveView(view) {
    }
   }
   texts.forEach(a=>label(project(a.p),a.s,a.col,false));nodes.forEach((a,i)=>{if(a.show&&a.label)label(screen[i],a.label,i===pick||a.color===gold?gold:ice,true)});
-  const msg=pick>=0&&nodes[pick]?nodes[pick].label:'Сүйреп айналдыр  ·  Нүктені таңда';
+  if(model.handle>=0){
+   const [x,y]=screen[model.handle];
+   c.save();c.strokeStyle=gold;c.lineWidth=1.55;c.beginPath();c.arc(x,y,10,0,2*PI);c.stroke();
+   c.fillStyle=gold;c.beginPath();c.arc(x,y,4,0,2*PI);c.fill();c.restore();
+  }
+  const msg=pick>=0&&nodes[pick]?nodes[pick].label:model.handle>=0?'Алтын нүктені сүйре  ·  Фонды сүйреп айналдыр':'Сүйреп айналдыр  ·  Нүктені таңда';
   if(memo.textContent!==msg)memo.textContent=msg
  }
+ function pauseDemo(){
+  playing=false;elapsed=0;
+  demo.setAttribute('aria-pressed','false');demo.textContent='▷ Көрсету';
+ }
+ function changeValue(value){
+  if(value===v)return;
+  v=value;chosen=hover=-1;
+  update();
+ }
+ function startDemo(){
+  if(playing){pauseDemo();save();return}
+  spin=false;buttons();playing=true;elapsed=0;
+  demo.textContent='Ⅱ Кідірту';demo.setAttribute('aria-pressed','true');
+  if(v===data[id][6])changeValue(data[id][5]);
+  schedule();
+ }
+ demo.onclick=startDemo;
+ function enterWorld(trigger,world,fromClick=true){
+  pauseDemo();spin=false;buttons();save();
+  const spinButton=q('.gq-bonus .play');
+  if(spinButton.getAttribute('aria-pressed')==='true')spinButton.click();
+  window.GoTABWorld.open({trigger,world,fromClick,id,v,title:data[id][1],formula:model.out.replaceAll("</span><span>","/").replace(/<[^>]+>/g,"").replaceAll("&lt;","<").replaceAll("&gt;",">"),model});
+ }
+ q('.gq-enter').onclick=e=>enterWorld(e.currentTarget);
+ q('.gq-enter-bonus').onclick=e=>{
+  const n=Number(q('.group button[aria-pressed=true]').textContent.replace('D',''));
+  enterWorld(e.currentTarget,n===3?'cube':'hyper');
+ };
  function update(){
   model=build();let d=data[id];
-  grades.forEach((b,i)=>b.setAttribute('aria-pressed',i===(id>>1)));
-  groups.forEach((b,i)=>{b.textContent=data[(id>>1)*2+i][0];b.setAttribute('aria-pressed',i===id%2)});
-  q('.gq-code').textContent=((id>>1)+5)+'-сынып   ·   II тоқсан';q('.gq-head h2').textContent=d[1];q('.gq-desc').textContent=d[3];
+  grades.forEach((b,i)=>b.setAttribute('aria-pressed',i===gradeIndex(id)));
+  groups.forEach((b,i)=>{b.textContent=data[lessonIds(gradeIndex(id))[i]][0];b.setAttribute('aria-pressed',i===id%2+(id>=14?2:0))});
+  q('.gq-code').textContent=(gradeIndex(id)+5)+'-сынып   ·   '+(id<14?'II тоқсан':'Математика әлемі');q('.gq-head h2').textContent=d[1];q('.gq-desc').textContent=d[3];
   q('.gq-caption span').textContent=d[4];q('.gq-caption output').textContent=model.value;
-  range.min=d[5];range.max=d[6];range.step=id===11?5:1;range.value=v;
+  range.min=d[5];range.max=d[6];range.step=stepFor(id);range.value=v;
   range.setAttribute('aria-valuetext',String(model.value));range.setAttribute('aria-label',d[4]);
   q('.gq-equation').innerHTML=model.out;q('.gq-detail').textContent=model.detail;
-  q('.gq-index').textContent='Оқу мақсаты  ·  '+d[2]+(id>=10?'  ·  ЖМБ':'');
+  q('.gq-index').textContent=id>=14?d[2]+' · '+(gradeIndex(id)+5)+'-сынып':'Оқу мақсаты  ·  '+d[2]+(id>=10?'  ·  ЖМБ':'');
   canvas.setAttribute('aria-label',d[1]+'. '+model.detail);
   buttons();draw()
  }
@@ -386,14 +597,14 @@ function saveView(view) {
   q('.gq-open').setAttribute('aria-pressed',open);q('.gq-open span').textContent=open?'Бетін көрсету':'Қаңқаны ашу';
   q('.gq-spin').setAttribute('aria-pressed',spin);q('.gq-spin span').textContent=spin?'Тоқтату':'Айналдыру'
  }
- function save(){saveView({modelContent:{id,v,open,grade:(id>>1)+5,topic:data[id][1]},privateContent:{yaw,pitch,chosen}})}
+ function save(){saveView({modelContent:{id,v,open,grade:gradeIndex(id)+5,topic:data[id][1]},privateContent:{yaw,pitch,chosen}})}
  function choose(i,remember=true){
-  id=i;let d=data[id];v=d[7];yaw=d[8];pitch=d[9];open=spin=false;chosen=hover=-1;T=0;update();resize();if(remember)save()
+  pauseDemo();drag=null;id=i;let d=data[id];v=d[7];yaw=d[8];pitch=d[9];open=spin=false;chosen=hover=-1;T=0;update();resize();if(remember)save()
  }
  function restore(s){
   let a=s?.modelContent,b=s?.privateContent;if(!Number.isInteger(a?.id)||!data[a.id])return;
   choose(a.id,false);let d=data[id];
-  if(Number.isInteger(a.v)&&a.v>=d[5]&&a.v<=d[6])v=a.v;
+  if(Number.isInteger(a.v)&&a.v>=d[5]&&a.v<=d[6]&&(a.v-d[5])%stepFor(id)===0)v=a.v;
   open=!!a.open;T=+open;
   if(Number.isFinite(b?.yaw)&&Number.isFinite(b?.pitch)){yaw=b.yaw;pitch=b.pitch}
   update();if(model.nodes[b?.chosen]?.label)chosen=b.chosen;draw()
@@ -401,32 +612,71 @@ function saveView(view) {
  function schedule(){if(!raf){prev=performance.now();raf=requestAnimationFrame(frame)}}
  function frame(tm){
   raf=0;let dt=min(.052,max(.001,(tm-prev)/1000));prev=tm;if(spin)yaw+=dt*.48;
+  if(playing){
+   elapsed+=dt;
+   const d=data[id],step=stepFor(id),period=reduce?.9:min(.95,5*step/(d[6]-d[5]));
+   if(elapsed>=period){
+    elapsed-=period;changeValue(min(v+step,d[6]));
+    if(v===d[6]){pauseDemo();save()}
+   }
+  }
   if(T!==+open){T=reduce?+open:T+Math.sign(+open-T)*min(abs(+open-T),dt*1.75);model=build()}
-  draw();if(spin||T!==+open)schedule()
+  draw();if(playing||spin||T!==+open)schedule()
  }
  function toggle(){open=!open;chosen=hover=-1;buttons();schedule();save()}
- q('.gq-open').onclick=toggle;q('.gq-spin').onclick=()=>{spin=!spin;hover=-1;buttons();if(spin)schedule();else save()};
+ q('.gq-open').onclick=toggle;q('.gq-spin').onclick=()=>{pauseDemo();spin=!spin;hover=-1;buttons();if(spin)schedule();else save()};
  q('.gq-reset').onclick=()=>choose(id);
- range.oninput=()=>{v=+range.value;chosen=hover=-1;update()};range.onchange=save;
+ range.oninput=()=>{pauseDemo();changeValue(+range.value)};range.onchange=save;
  function near(e){
   let b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,dist=e.pointerType==='touch'?23:13,pick=-1;
+  if(model.handle>=0&&hypot(screen[model.handle][0]-x,screen[model.handle][1]-y)<max(17,dist))return model.handle;
   screen.forEach(([a,b],i)=>{let d=hypot(a-x,b-y);if(d<dist&&model.nodes[i].label){dist=d;pick=i}});return pick
  }
- hit.onpointerdown=e=>{hit.setPointerCapture(e.pointerId);spin=false;buttons();hover=-1;drag={x:e.clientX,y:e.clientY,yaw,pitch,i:near(e),moved:false}};
- hit.onpointermove=e=>{if(!drag){if(e.pointerType==='mouse'){let i=near(e);if(hover!==i){hover=i;draw()}}return}let x=e.clientX-drag.x,y=e.clientY-drag.y;if(hypot(x,y)>4)drag.moved=true;
- if(drag.moved){yaw=drag.yaw+x*.011;pitch=drag.pitch+y*.011;draw()}};
+ // Project the handle at each valid value so dragging follows the model, even after rotation.
+ function handlePath(){
+  const start=v,positions=[],d=data[id];
+  try{
+   for(v=d[5];v<=d[6];v+=stepFor(id)){
+    const m=v===start?model:build();
+    const [x,y,z]=m.nodes[m.handle].p.map((n,j)=>(n-m.center[j])/m.unit);
+    const b=z*cos(yaw)-x*sin(yaw),depth=b*cos(pitch)+y*sin(pitch);
+    const scale=r*(1+.045*T*T*(3-2*T))/(1-depth*.104);
+    positions.push({value:v,x:ox+(x*cos(yaw)+z*sin(yaw))*scale,y:oy+(b*sin(pitch)-y*cos(pitch))*scale});
+   }
+  }finally{v=start}
+  return positions;
+ }
+ hit.onpointerdown=e=>{
+  if(drag)return;
+  pauseDemo();hit.setPointerCapture(e.pointerId);spin=false;buttons();hover=-1;
+  const i=near(e),moving=i>=0&&i===model.handle;
+  drag={x:e.clientX,y:e.clientY,yaw,pitch,i,moved:false,pointer:e.pointerId,
+   anchor:moving?screen[i]:null,path:moving?handlePath():null};
+ };
+ hit.onpointermove=e=>{
+  if(!drag){if(e.pointerType==='mouse'){let i=near(e);if(hover!==i){hover=i;draw()}}return}
+  if(e.pointerId!==drag.pointer)return;
+  let x=e.clientX-drag.x,y=e.clientY-drag.y;
+  if(hypot(x,y)>4)drag.moved=true;
+  if(!drag.moved)return;
+  if(drag.path){
+   const distance=p=>hypot(p.x-drag.anchor[0]-x,p.y-drag.anchor[1]-y);
+   changeValue(drag.path.reduce((a,b)=>distance(a)<=distance(b)?a:b).value);
+  }else{yaw=drag.yaw+x*.011;pitch=drag.pitch+y*.011;draw()}
+ };
  hit.onpointerleave=()=>{hover=-1;draw()};hit.onpointercancel=()=>drag=null;
- hit.onpointerup=()=>{if(!drag)return;let {moved,i}=drag;drag=null;hover=-1;if(!moved){if(i<0){toggle();return}chosen=chosen===i?-1:i}draw();save()};
+ hit.onpointerup=e=>{if(!drag||e.pointerId!==drag.pointer)return;let {moved,i}=drag;drag=null;hover=-1;if(!moved){if(i<0){toggle();return}chosen=chosen===i?-1:i}draw();save()};
  hit.onclick=e=>{if(e.detail===0)toggle()};
  hit.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();spin=false;buttons();if(e.shiftKey){let list=model.nodes.map((a,i)=>a.label?i:-1).filter(i=>i>=0);if(list.length)chosen=list[(list.indexOf(chosen)+1)%list.length]}else{yaw+=e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0;pitch+=e.key==='ArrowUp'?-.15:e.key==='ArrowDown'?.15:0}draw();save()};
- function bonus(){spin=false;buttons();q('.gq-main').hidden=true;q('.gq-bonus').hidden=false}q('.gq-extra').onclick=bonus;
+ function bonus(){pauseDemo();spin=false;buttons();q('.gq-main').hidden=true;q('.gq-bonus').hidden=false}q('.gq-extra').onclick=bonus;
  q('.gq-return').onclick=()=>{let b=q('.gq-bonus .play');if(b.getAttribute('aria-pressed')==='true')b.click();q('.gq-main').hidden=false;q('.gq-bonus').hidden=true;resize();save()};
- const requested = new URLSearchParams(location.search).get('lesson');
- if(requested !== null && /^(?:[0-9]|1[0-3])$/.test(requested)) {
+ const params=new URLSearchParams(location.search),requested=params.get('lesson');
+ if(requested !== null && /^\d{1,2}$/.test(requested) && data[Number(requested)]) {
    choose(Number(requested), false);
  } else {
-   choose(13,false);restore(initialView);if(initialView?.modelContent?.n)bonus();
+   choose(14,false);restore(initialView);if(initialView?.modelContent?.n)bonus();
  }
+ if(params.get('view')==='inside')enterWorld(q('.gq-enter'),null,false);
  const obs=new ResizeObserver(resize);obs.observe(stage);obs.observe(lab);
 })();
 

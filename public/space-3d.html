@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D Кеңістік · GoTAB</title>
 <link rel="stylesheet" href="gotab.css">
-<link rel="stylesheet" href="space-3d.css?v=20261213">
+<link rel="stylesheet" href="space-3d.css?v=20261214d">
 </head>
 <body class="space-page">
 <nav class="space-header" aria-label="Навигация"><a href="dashboard.html">← Кабинетке оралу</a><span>5–11-сыныптар</span></nav>
@@ -15,18 +15,22 @@
 
 <div class="gq-main">
  <div class="gq-top">
-  <div class="gq-badge"><strong>GoTAB</strong><span>3D Кеңістік</span></div>
+  <div class="gq-badge"><picture class="space-logo"><source media="(prefers-reduced-motion: reduce)" srcset="gotab_logo.png"><img src="gotab_logo_anim.webp" onerror="this.onerror=null;this.src='gotab_logo.png'" alt="GoTAB"></picture><span>3D Кеңістік</span></div>
   <div class="gq-grades" role="group" aria-label="Сынып"><span>Сынып</span></div>
   <button class="gq-extra" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/></svg>Гиперкуб</button>
  </div>
  <div class="gq-lab">
   <canvas class="gq-bg" aria-hidden="true"></canvas>
   <div class="gq-copy">
-   <div class="gq-options" role="group" aria-label="Тақырып"><button type="button"></button><button type="button"></button></div>
+   <div class="gq-options" role="group" aria-label="Тақырып"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
    <div class="gq-head" aria-live="polite"><div class="gq-code"></div><h2></h2></div>
    <p class="gq-desc"></p>
    <div class="gq-results" aria-live="polite"><div class="gq-equation"></div><div class="gq-detail"></div></div>
    <label class="gq-slider"><span class="gq-caption"><span></span><output></output></span><input type="range" min="1" max="8" value="4" step="1"></label>
+   <div class="gq-actions">
+    <button type="button" class="gq-enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/><path d="M7 4.7l9 5.1"/></svg>Ішіне кіру</button>
+    <button type="button" class="gq-demo" aria-pressed="false">▷ Көрсету</button>
+   </div>
   </div>
   <div class="gq-stage">
    <canvas class="gq-canvas" role="img" aria-label="Математикалық модель"></canvas>
@@ -44,13 +48,13 @@
  </div>
 </div>
 <div class="gq-bonus" hidden>
-<button type="button" class="gq-return">← Сабақтарға оралу</button>
+<div class="gq-bonus-head"><button type="button" class="gq-return">← Артқа</button><button type="button" class="gq-enter-bonus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/><path d="M7 4.7l9 5.1"/></svg>Ішіне кіру</button></div>
 <div id="gt-structure" lang="kk">
 
 <div class="space">
  <canvas class="ground" aria-hidden="true"></canvas>
  <canvas class="mesh" role="img" aria-label="Тессеракттың үшөлшемді проекциясы"></canvas>
- <div class="top"><strong>GoTAB</strong><span>3D Кеңістік</span></div>
+ <div class="top"><picture class="space-logo"><source media="(prefers-reduced-motion: reduce)" srcset="gotab_logo.png"><img src="gotab_logo_anim.webp" onerror="this.onerror=null;this.src='gotab_logo.png'" alt="GoTAB"></picture><span>3D Кеңістік</span></div>
  <button type="button" class="target" aria-label="Денені айналдыру үшін бағыт пернелерін, қаңқасын ашу үшін Enter пернесін бас"></button>
  <div class="info">
   <div aria-live="polite">
@@ -75,6 +79,38 @@
 </div>
 
 </main>
+<dialog id="math-world" aria-labelledby="mw-name">
+ <canvas tabindex="0" aria-label="360° кеңістік. Айналаға қарау үшін экранды сүйре немесе бағыт пернелерін бас."></canvas>
+ <div class="mw-shade"></div>
+ <header>
+  <div class="mw-brand"><button type="button" data-action="back" aria-label="Сыртқа шығу">← <span>Сыртқа</span></button><picture class="space-logo"><source media="(prefers-reduced-motion: reduce)" srcset="gotab_logo.png"><img src="gotab_logo_anim.webp" onerror="this.onerror=null;this.src='gotab_logo.png'" alt="GoTAB"></picture></div>
+  <div class="mw-title"><small>360°</small><h2 id="mw-name"></h2></div>
+  <button type="button" data-action="sound" aria-pressed="false" aria-label="Дыбысты қосу" title="Дыбысты қосу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="mute" d="m17 10 5 5m0-5-5 5"/><path class="loud" d="M17 8q3 4 0 8M20 5q5 7 0 14"/></svg></button>
+ </header>
+ <div class="mw-path"><div class="mw-points" role="group" aria-label="Баратын нүктені таңда"></div></div>
+ <div class="mw-dock">
+  <div class="mw-steps" role="group" aria-label="Құрылу кезеңдері" hidden></div>
+  <div class="mw-info"><span class="mw-expression"></span><div class="mw-tip" role="status"></div></div>
+  <div class="mw-learn">
+   <button type="button" data-action="pause" hidden>Ⅱ Кідірту</button>
+   <button type="button" data-action="build">↻ Құрылуы</button>
+   <button type="button" data-action="ride" hidden>Ұшып өту</button>
+   <button type="button" data-action="life" aria-expanded="false" aria-controls="mw-case">Өмірде</button>
+  </div>
+  <div class="mw-bar">
+   <button type="button" data-action="map" aria-expanded="false">Әлемдер</button>
+   <button type="button" data-action="film" aria-pressed="false">▷ Кино</button>
+   <button type="button" data-action="gyro" aria-pressed="false" hidden>Гироскоп</button>
+   <button type="button" data-action="next" aria-label="Келесі әлемге өту">Портал ↗</button>
+  </div>
+ </div>
+ <div class="mw-list" hidden><div class="mw-list-title">Әлемді таңда<button type="button" data-action="dismiss" aria-label="Жабу">×</button></div><div class="mw-grid"></div></div>
+ <section class="mw-case" id="mw-case" aria-label="Өмірде қолданылуы" hidden>
+  <div class="mw-list-title"><small>ҚАЙДА ҚОЛДАНЫЛАДЫ?</small><button type="button" data-action="hidecase" aria-label="Мысалды жабу">×</button></div>
+  <h3></h3><p class="mw-question"></p><div class="mw-diagram"></div><p class="mw-why"></p><div class="mw-result"></div>
+ </section>
+</dialog>
+<script src="math-world.js?v=20261214d"></script>
 <script src="supabase.js"></script>
 <script src="supabase-client.js?v=20261213-space"></script>
 <script defer src="activity.js?v=20261208"></script>
@@ -88,11 +124,12 @@
   let started = false;
   function syncAccess() {
     const allowed = document.body.classList.contains('is-paid') && !document.getElementById('subscriptionGate');
+    if(!allowed && document.getElementById('math-world').open) window.GoTABWorld?.close();
     lessons.inert = !allowed;
     if (!allowed || started) return;
     started = true;
     const script = document.createElement('script');
-    script.src = 'space-3d.js?v=20261213';
+    script.src = 'space-3d.js?v=20261214d';
     script.onerror = () => { lessons.textContent = 'Модельдер жүктелмеді. Бетті жаңартып көріңіз.'; };
     document.body.append(script);
   }
