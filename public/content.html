@@ -950,6 +950,48 @@ function wasDownloadedToday(idx) { try { return localStorage.getItem(dlKey(idx))
 function markDone(idx) { try { localStorage.setItem(dlKey(idx), TODAY); } catch (_) {} }
 
 // ── Render ──
+// Resolve private lesson documents with the current teacher's session. Storage RLS
+// remains the final authority; never fall back to a public URL on signing failure.
+async function prepareLessonDocument(source, title, kind) {
+  const fail = 'Файлды жүктеу мүмкін болмады. Қайталап көріңіз.';
+  const url = new URL(source, location.href);
+  if (!['https:', 'http:'].includes(url.protocol)) throw Error(fail);
+  const supabaseOrigin = new URL(SUPABASE_URL).origin;
+  let downloadUrl = url.href;
+  if (url.origin === supabaseOrigin) {
+    const match = url.pathname.match(/^\/storage\/v1\/object\/(?:public\/|sign\/|authenticated\/)?(lesson-videos)\/(.+)$/);
+    if (!match) throw Error(fail);
+    const objectPath = decodeURIComponent(match[2]);
+    const {data, error} = await sb.storage.from(match[1]).createSignedUrl(objectPath, 180);
+    if (error || !data?.signedUrl) throw Error(fail);
+    downloadUrl = data.signedUrl;
+  }
+  const rawName = decodeURIComponent(url.pathname.split('/').pop() || '');
+  const extMatch = rawName.match(/\.(pptx?|docx?|pdf)$/i);
+  const ext = extMatch?.[1]?.toLowerCase() || (kind === 'ppt' ? 'pptx' : 'docx');
+  const root = String(title || 'GoTAB').replace(/[\x00-\x1f<>:"/\\|?*]/g, '_').trim().slice(0,140) || 'GoTAB';
+  const name = root + (kind === 'qmj' ? ' - ҚМЖ' : '') + '.' + ext;
+  const response = await fetch(downloadUrl);
+  if (!response.ok) throw Error(fail);
+  const blob = await response.blob();
+  const sig = new Uint8Array(await blob.slice(0,4).arrayBuffer());
+  const zip = sig[0] === 0x50 && sig[1] === 0x4b && sig[2] === 3 && sig[3] === 4;
+  const ole = sig[0] === 0xd0 && sig[1] === 0xcf && sig[2] === 0x11 && sig[3] === 0xe0;
+  const pdf = sig[0] === 0x25 && sig[1] === 0x50 && sig[2] === 0x44 && sig[3] === 0x46;
+  if (!(ext === 'pdf' ? pdf : ext.endsWith('x') ? zip : ole)) throw Error(fail);
+  return {blob,name};
+}
+function startLessonFile(url, name = '') {
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.hidden = true; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function saveLessonDocument({blob,name}) {
+  const objectUrl = URL.createObjectURL(blob);
+  try { startLessonFile(objectUrl, name); }
+  finally { setTimeout(() => URL.revokeObjectURL(objectUrl), 60000); }
+}
+
 function render(overrideLessons) {
   // only lessons that have something to open or download; empty lessons are not shown
   const lessons = (overrideLessons || []).filter(l => (l.ppt && l.ppt.src) || (l.qmj && l.qmj.src) || (l.video && l.video.src) || GoTABExtras.files(l.extra_files).length);
@@ -1068,17 +1110,16 @@ function render(overrideLessons) {
   }
   GoTABLoad.visibleVideos(grid);
 
-  async function dlFile(lesson, url, btn, label, videoTitle) {
-    if (!await ensureDownload(lesson)) return;
-    if (videoTitle) {
-      btn.disabled = true;
-      try { await GoTABVideoDownload.save(url, videoTitle); }
-      catch (error) { alert(error.message); return; }
-      finally { btn.disabled = false; }
-    } else {
-      const a = document.createElement('a'); a.href = url; a.download = ''; a.click();
-    }
-    if (btn) { btn.textContent = '✓ ' + label; btn.classList.add('done'); }
+  async function dlFile(lesson, url, btn, kind) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      if (!await ensureDownload(lesson)) return;
+      if (kind === 'video') await GoTABVideoDownload.save(url, lesson.title || 'GoTAB-анимация');
+      else saveLessonDocument(await prepareLessonDocument(url, lesson.title, kind));
+      btn.textContent = '✓ Жүктеу басталды';
+    } catch (_) { alert('Файлды жүктеу мүмкін болмады. Қайталап көріңіз.'); }
+    finally { btn.disabled = false; }
   }
 
   setQmjPreviewDocuments(lessons.filter(l=>l.qmj?.src).map(l=>({title:l.title,url:l.qmj.src})));
@@ -1089,7 +1130,7 @@ function render(overrideLessons) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
       const lesson = lessons[parseInt(this.dataset.dlPpt)];
-      dlFile(lesson, lesson.ppt.src, this, 'Жүктелді');
+      dlFile(lesson, lesson.ppt.src, this, 'ppt');
     });
   });
 
@@ -1099,7 +1140,7 @@ function render(overrideLessons) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
       const lesson = lessons[parseInt(this.dataset.dlQmj)];
-      dlFile(lesson, lesson.qmj.src, this, 'Жүктелді');
+      dlFile(lesson, lesson.qmj.src, this, 'qmj');
     });
   });
 
@@ -1117,7 +1158,7 @@ function render(overrideLessons) {
       e.preventDefault();
       if (this.classList.contains('done')) return;
       const lesson = lessons[parseInt(this.dataset.dlVid)];
-      dlFile(lesson, lesson.video.src, this, 'Жүктеу басталды', lesson.title || 'GoTAB-анимация');
+      dlFile(lesson, lesson.video.src, this, 'video');
     });
   });
 
@@ -1127,26 +1168,23 @@ function render(overrideLessons) {
   grid.querySelectorAll('[data-dl-all]').forEach(el => {
     el.addEventListener('click', async function(e) {
       e.preventDefault();
-      if (this.classList.contains('done')) return;
-      const lesson = lessons[parseInt(this.dataset.dlAll)];
-      if (!await ensureDownload(lesson)) return;
-      const files = [
-        lesson.ppt  && lesson.ppt.src,
-        lesson.qmj  && lesson.qmj.src,
-        lesson.video && lesson.video.src,
-      ].filter(Boolean);
-      if (userIsPaid) try {
-        const extraLinks=await GoTABExtras.getUrls(lesson.extra_files);
-        files.push(...extraLinks.map(f=>f.url));
-      } catch(error) { alert(error.message); return; }
-      if (!files.length) { return; }
-      files.forEach((url, n) => setTimeout(() => {
-        if (url === lesson.video?.src) { GoTABVideoDownload.save(url, lesson.title).catch(error => alert(error.message)); }
-        else { const a = document.createElement('a'); a.href = url; a.download = ''; a.click(); }
-      }, n * 400));
-      this.textContent = '✓ Барлығы жүктелді';
-      this.classList.add('done');
-      markDone(lesson.lesson_num || Number(this.dataset.dlAll) + 1);
+      if (this.disabled) return;
+      this.disabled = true;
+      try {
+        const lesson = lessons[parseInt(this.dataset.dlAll)];
+        if (!await ensureDownload(lesson)) return;
+        const documents = await Promise.all(['ppt','qmj'].filter(k => lesson[k]?.src)
+          .map(k => prepareLessonDocument(lesson[k].src, lesson.title, k)));
+        const extras = userIsPaid ? await GoTABExtras.getUrls(lesson.extra_files) : [];
+        documents.forEach(saveLessonDocument);
+        for (const item of extras) startLessonFile(item.url, item.name);
+        if (lesson.video?.src) await GoTABVideoDownload.save(lesson.video.src, lesson.title || 'GoTAB-анимация');
+        if (documents.length || extras.length || lesson.video?.src) {
+          this.textContent = '✓ Жүктеу басталды';
+          markDone(lesson.lesson_num || Number(this.dataset.dlAll) + 1);
+        }
+      } catch (_) { alert('Кейбір файлдарды жүктеу мүмкін болмады. Қайталап көріңіз.'); }
+      finally { this.disabled = false; }
     });
   });
 
