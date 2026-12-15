@@ -14,6 +14,13 @@
   }
   async function save(source, title) {
     const name = filename(source, title);
+    const media = await window.GoTABMedia?.ticket(source);
+    if (media) {
+      const probe=await fetch(media,{method:'HEAD'}).catch(()=>null);
+      if(probe?.ok && probe.headers.get('X-GoTAB-Media-Source')==='backblaze'){
+        link(media,name);return;
+      }
+    }
     // lesson files are private: swap the stored link for a signed one first
     if (window.GoTABSignUrl) { const signed = await window.GoTABSignUrl(source); if (!signed) throw Error('Бұл видеоны жүктеу үшін жазылым қажет.'); source = signed; }
     const url = new URL(source, location.href);
