@@ -233,6 +233,7 @@ tr:hover td{background:#f8faff}
 .slide-idx{position:absolute;top:3px;left:3px;background:rgba(0,0,0,.6);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;line-height:1}
 .slides-count-badge{padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700;background:rgba(14,165,233,.12);color:#0284c7;border:1px solid rgba(14,165,233,.22);margin-left:5px;vertical-align:middle}
 .btn-slides{padding:7px 14px;border-radius:9px;font-size:12px;font-weight:700;background:rgba(14,165,233,.1);color:#0284c7;border:1px solid rgba(14,165,233,.22);cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s}
+.btn-worksheet{background:#1a56db;color:#fff;border-color:#1a56db}.btn-worksheet:hover{background:#1747b8}
 .btn-slides:hover{background:rgba(14,165,233,.2)}
 .slide-upload-zone{border:2px dashed #cbd5e1;border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:#fafbff;margin-bottom:12px}
 .slide-upload-zone:hover{border-color:var(--primary);background:rgba(26,86,219,.02)}
@@ -387,6 +388,11 @@ tr:hover td{background:#f8faff}
         </label>
       </div>
       <label class="file-upload-label extras-admin-input">
+        <span>Жұмыс парағы · Word / PDF</span>
+        <input type="file" id="fWorksheetFiles" accept=".doc,.docx,.pdf" multiple>
+        <small>Презентациясы, ҚМЖ-сы, видеосы жоқ сабаққа тек жұмыс парағын қосуға болады.</small>
+      </label>
+      <label class="file-upload-label extras-admin-input">
         <span>Қосымша құжаттар · Word / PDF</span>
         <input type="file" id="fExtraFiles" accept=".doc,.docx,.pdf" multiple>
         <small>Математика, алгебра және геометрия сабақтарына. Әр файл 20 МБ-қа дейін.</small>
@@ -519,7 +525,7 @@ tr:hover td{background:#f8faff}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="supabase.js"></script>
 <script src="supabase-client.js?v=20261210-notice"></script>
-<script src="lesson-extras.js?v=20261114-emn"></script>
+<script src="lesson-extras.js?v=20261217-ws"></script>
 <script src="pptx-slides.js?v=20261126-bgtab"></script>
 <script src="qmj-thumbnail.js?v=20261111"></script>
 <script src="admin-pptx.js?v=20261111"></script>
@@ -881,6 +887,7 @@ function renderLessons() {
           ? `<a class="btn-video-link" href="${l.video_url}" target="_blank">▶ Бейне</a>
              <button class="btn-video-link" data-replace="${l.id}-video" onclick="replaceFile('${l.id}','video')" style="background:rgba(139,92,246,.06)">↺ Бейне ауыстыру</button>`
           : `<button class="btn-video-link" onclick="replaceFile('${l.id}','video')">+ Бейне қосу</button>`}
+        ${l.subject !== 'informatics' ? `<button class="btn-slides btn-worksheet" data-add-worksheet="${l.id}" onclick="addLessonWorksheet('${l.id}')">+ Жұмыс парағы қосу</button><span class="extras-count">${GoTABExtras.worksheets(l.extra_files).length} жұмыс парағы</span>` : ''}
         ${l.subject !== 'informatics' ? `<button class="btn-slides" data-add-extras="${l.id}" onclick="addLessonExtras('${l.id}')">Қосымша қосу</button><span class="extras-count">${GoTABExtras.files(l.extra_files).length} құжат</span>${GoTABExtras.files(l.extra_files).length?`<button class="btn-slides" onclick="downloadAdminExtras('${l.id}')">Қосымшаларды жүктеу</button>`:''}` : ''}
         ${l.qmj_url ? `<button class="btn-slides" data-generate-qmj="${l.id}" onclick="generateQmjThumbnail('${l.id}')">ҚМЖ суретін жасау</button>` : ''}
         ${l.ppt_url ? `<button class="btn-slides" data-generate-slides="${l.id}" onclick="generateLessonSlides('${l.id}')">PPTX-тен слайд жасау</button>` : ''}
@@ -918,6 +925,8 @@ async function saveLessonReady() {
   const pptThumb   = document.getElementById('fPptThumb').files[0];
   const qmjThumb   = document.getElementById('fQmjThumb').files[0] || pendingQmjThumbnail;
   const extraFiles=Array.from(document.getElementById('fExtraFiles').files||[]);
+  const worksheetFiles=Array.from(document.getElementById('fWorksheetFiles').files||[]);
+  if(worksheetFiles.length){try{GoTABExtras.validate(worksheetFiles);if(subject==='informatics')throw Error('Жұмыс парағы математика бөліміне арналған');}catch(e){alert(e.message);return;}}
   if(extraFiles.length){try{GoTABExtras.validate(extraFiles);if(subject==='informatics')throw Error('Қосымша құжаттар математика бөліміне арналған');}catch(e){alert(e.message);return;}}
 
   if (!grade || !subject || !lesson_num || !title) {
@@ -996,10 +1005,13 @@ async function saveLessonReady() {
     } else { prog.textContent = 'ҚМЖ суреті жүктелмеді: ' + e.message; return; }
   }
 
-  if(extraFiles.length){
-    prog.textContent='Қосымша құжаттар жүктелуде…';
-    try{const {data:previous,error:previousError}=await sb.from('materials').select('extra_files').eq('grade',grade).eq('subject',subject).eq('lesson_num',lesson_num).maybeSingle();if(previousError)throw Error('Бұрынғы құжаттарды тексеру мүмкін болмады: '+previousError.message);const old=GoTABExtras.files(previous?.extra_files);if(old.length+extraFiles.length>20)throw Error('Бір сабаққа 20 құжатқа дейін қосылады');uploadedExtraFiles=await GoTABExtras.upload(extraFiles,grade,subject,lesson_num);payload.extra_files=[...old,...uploadedExtraFiles];}
-    catch(e){prog.textContent=e.message;return;}
+  if(extraFiles.length||worksheetFiles.length){
+    prog.textContent='Құжаттар жүктелуде…';
+    try{const {data:previous,error:previousError}=await sb.from('materials').select('extra_files').eq('grade',grade).eq('subject',subject).eq('lesson_num',lesson_num).maybeSingle();if(previousError)throw Error('Бұрынғы құжаттарды тексеру мүмкін болмады: '+previousError.message);const old=GoTABExtras.files(previous?.extra_files);if(old.length+extraFiles.length+worksheetFiles.length>20)throw Error('Бір сабаққа 20 құжатқа дейін қосылады');
+      if(worksheetFiles.length)uploadedExtraFiles=uploadedExtraFiles.concat(await GoTABExtras.upload(worksheetFiles,grade,subject,lesson_num,'worksheet'));
+      if(extraFiles.length)uploadedExtraFiles=uploadedExtraFiles.concat(await GoTABExtras.upload(extraFiles,grade,subject,lesson_num));
+      payload.extra_files=[...old,...uploadedExtraFiles];}
+    catch(e){if(uploadedExtraFiles.length)await GoTABExtras.discard(uploadedExtraFiles);prog.textContent=e.message;return;}
   }
   prog.textContent = 'Дерекқорға сақталуда...';
   const { data: savedLesson, error } = await sb.from('materials').upsert(payload, { onConflict: 'grade,subject,lesson_num' }).select('id,grade,subject,lesson_num').single();
@@ -1012,6 +1024,7 @@ async function saveLessonReady() {
   document.getElementById('fPptFile').value = '';
   document.getElementById('fQmjFile').value = '';
   document.getElementById('fExtraFiles').value = '';
+  document.getElementById('fWorksheetFiles').value = '';
   document.getElementById('fPptThumb').value = '';
   document.getElementById('fQmjThumb').value = '';
   document.getElementById('fPdfSlides').value = '';
