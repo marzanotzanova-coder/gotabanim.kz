@@ -525,7 +525,7 @@ tr:hover td{background:#f8faff}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="supabase.js"></script>
 <script src="supabase-client.js?v=20261210-notice"></script>
-<script src="lesson-extras.js?v=20261217-ws"></script>
+<script src="lesson-extras.js?v=20261217-ws2"></script>
 <script src="pptx-slides.js?v=20261126-bgtab"></script>
 <script src="qmj-thumbnail.js?v=20261111"></script>
 <script src="admin-pptx.js?v=20261111"></script>
@@ -887,7 +887,7 @@ function renderLessons() {
           ? `<a class="btn-video-link" href="${l.video_url}" target="_blank">▶ Бейне</a>
              <button class="btn-video-link" data-replace="${l.id}-video" onclick="replaceFile('${l.id}','video')" style="background:rgba(139,92,246,.06)">↺ Бейне ауыстыру</button>`
           : `<button class="btn-video-link" onclick="replaceFile('${l.id}','video')">+ Бейне қосу</button>`}
-        ${l.subject !== 'informatics' ? `<button class="btn-slides btn-worksheet" data-add-worksheet="${l.id}" onclick="addLessonWorksheet('${l.id}')">+ Жұмыс парағы қосу</button><span class="extras-count">${GoTABExtras.worksheets(l.extra_files).length} жұмыс парағы</span>` : ''}
+        ${l.subject !== 'informatics' ? `<button class="btn-slides btn-worksheet" data-add-worksheet="${l.id}" onclick="addLessonWorksheet('${l.id}')">+ Жұмыс парағы қосу</button><span class="extras-count">${GoTABExtras.worksheets(l.extra_files).length} жұмыс парағы</span>${GoTABExtras.worksheets(l.extra_files).length?`<button class="btn-slides" data-ws-thumb="${l.id}" onclick="makeWorksheetThumbs('${l.id}')">${GoTABExtras.worksheetThumb(l.extra_files)?'Жұмыс парағы суретін жаңарту':'Жұмыс парағы суретін жасау'}</button>`:''}` : ''}
         ${l.subject !== 'informatics' ? `<button class="btn-slides" data-add-extras="${l.id}" onclick="addLessonExtras('${l.id}')">Қосымша қосу</button><span class="extras-count">${GoTABExtras.files(l.extra_files).length} құжат</span>${GoTABExtras.files(l.extra_files).length?`<button class="btn-slides" onclick="downloadAdminExtras('${l.id}')">Қосымшаларды жүктеу</button>`:''}` : ''}
         ${l.qmj_url ? `<button class="btn-slides" data-generate-qmj="${l.id}" onclick="generateQmjThumbnail('${l.id}')">ҚМЖ суретін жасау</button>` : ''}
         ${l.ppt_url ? `<button class="btn-slides" data-generate-slides="${l.id}" onclick="generateLessonSlides('${l.id}')">PPTX-тен слайд жасау</button>` : ''}

@@ -133,6 +133,8 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
 .lu-cards .extras-label{font-size:15px!important;font-weight:800!important;color:var(--text)!important}
 .lu-cards.ws-only{grid-template-columns:minmax(0,480px)}
 .lu-cards .worksheet-card .extras-heading .gt-icon{background:#e0ecff;color:#1a56db}
+.lu-cards .ws-preview{border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:#fff;border:1px solid var(--border)}
+.lu-cards .ws-preview img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .lessons-grid .lesson-dl-footer .btn-dl-all{flex:0 1 auto;min-height:46px;padding:0 22px}
 .lessons-grid .lesson-dl-footer .cab-save{margin:0;min-height:46px;padding:0 18px}
 @media(max-width:1100px){.lu-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -674,7 +676,7 @@ body.lesson-open .lesson-unit:not(.is-open){display:none}
 <script src="qmj-preview.js?v=20261112-free"></script>
 <script src="supabase-client.js?v=20261214-giftdownload"></script><script src="lesson-media-client.js?v=20261215"></script><script defer src="activity.js?v=20261208"></script><script defer src="retention.js?v=20261208"></script><script defer src="lesson-request.js?v=20261130"></script>
 <script src="free-lessons.js?v=20261130"></script>
-<script src="lesson-extras.js?v=20261217-ws"></script>
+<script src="lesson-extras.js?v=20261217-ws2"></script>
 <script>
 const GRADES_LABEL = {5:'5-сынып',6:'6-сынып',7:'7-сынып',8:'8-сынып',9:'9-сынып',10:'10-сынып',11:'11-сынып'};
 const SUBJECT_LABEL = {math:'Математика',algebra:'Алгебра',geometry:'Геометрия',informatics:'Информатика',math_emn:'Математика (ЖМБ)',algebra_emn:'Алгебра (ЖМБ)',geometry_emn:'Геометрия (ЖМБ)'};
@@ -1228,7 +1230,7 @@ function paintSaved() {
 document.addEventListener('cabinet-saved', paintSaved);
 function renderTopicCards(lessons) {
   document.getElementById('topicGrid').innerHTML = lessons.map((lesson, i) => {
-    const num = Number(lesson.lesson_num) || i + 1, thumb = lesson.ppt && lesson.ppt.thumb;
+    const num = Number(lesson.lesson_num) || i + 1, thumb = (lesson.ppt && lesson.ppt.thumb) || (subject !== 'informatics' && GoTABExtras.worksheetThumb(lesson.extra_files)) || null;
     const has = [[lesson.ppt && lesson.ppt.src, 'ppt', 'Презентация'], [lesson.qmj && lesson.qmj.src, 'qmj', 'ҚМЖ'],
       [lesson.video && lesson.video.src, 'video', 'Анимация'], [subject !== 'informatics' && GoTABExtras.worksheets(lesson.extra_files).length, 'qmj', 'Жұмыс парағы'], [subject !== 'informatics' && GoTABExtras.others(lesson.extra_files).length, 'extra', 'Қосымша']].filter(x => x[0]);
     const fresh = lesson.created_at && Date.now() - new Date(lesson.created_at) < 7 * 864e5, on = window.TeacherCabinet?.isSaved?.(num);
