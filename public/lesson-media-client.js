@@ -22,11 +22,21 @@
       try {
         const jwt=(await sb.auth.getSession()).data?.session?.access_token;
         if(!jwt) return null;
-        const r=await fetch('/api/lesson-media',{method:'POST',headers:{
-          Authorization:'Bearer '+jwt,'Content-Type':'application/json'
-        },body:JSON.stringify(a),signal:AbortSignal.timeout(6500)});
-        const j=r.ok?await r.json():null;
-        return typeof j?.url==='string' && /^\/api\/lesson-media\?ticket=[A-Za-z0-9_.-]+$/.test(j.url)?j.url:null;
+        for (let attempt=0; attempt<2; attempt++) {
+          try {
+            const r=await fetch('/api/lesson-media',{method:'POST',headers:{
+              Authorization:'Bearer '+jwt,'Content-Type':'application/json'
+            },body:JSON.stringify(a),signal:AbortSignal.timeout(attempt===0?6500:3500)});
+            if (r.ok) {
+              const j=await r.json();
+              return typeof j?.url==='string' && /^\/api\/lesson-media\?ticket=[A-Za-z0-9_.-]+$/.test(j.url)?j.url:null;
+            }
+            // Denied or absent files are not transient. Supabase remains the safe fallback.
+            if (r.status!==429 && r.status<500) return null;
+          } catch (_) {}
+          if (attempt===0) await new Promise(resolve=>setTimeout(resolve,250));
+        }
+        return null;
       } catch {return null}
     })();
     recent.set(id,{until:Date.now()+7*60*1000,result});
