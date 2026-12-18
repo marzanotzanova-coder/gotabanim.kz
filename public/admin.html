@@ -526,9 +526,11 @@ tr:hover td{background:#f8faff}
 <script src="supabase.js"></script>
 <script src="supabase-client.js?v=20261210-notice"></script>
 <script src="lesson-extras.js?v=20261217-ws"></script>
-<script src="pptx-slides.js?v=20261126-bgtab"></script>
+<script src="pptx-slides.js?v=20261218-upload"></script>
 <script src="qmj-thumbnail.js?v=20261111"></script>
-<script src="admin-pptx.js?v=20261111"></script>
+<script src="lesson-media-client.js?v=20261218-upload"></script>
+<script src="media-upload.js?v=20261218"></script>
+<script src="admin-pptx.js?v=20261218-upload"></script>
 <script>
 let allUsers = [];
 const MONTHS = ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
@@ -884,7 +886,7 @@ function renderLessons() {
              <button class="btn-video-link" data-replace="${l.id}-qmj" onclick="replaceFile('${l.id}','qmj')" style="background:rgba(16,185,129,.06)">↺ ҚМЖ ауыстыру</button>`
           : `<button class="btn-video-link" onclick="replaceFile('${l.id}','qmj')">+ ҚМЖ қосу</button>`}
         ${l.video_url
-          ? `<a class="btn-video-link" href="${l.video_url}" target="_blank">▶ Бейне</a>
+          ? `<button class="btn-video-link" onclick="openAdminLessonVideo('${l.id}')">▶ Бейне</button>
              <button class="btn-video-link" data-replace="${l.id}-video" onclick="replaceFile('${l.id}','video')" style="background:rgba(139,92,246,.06)">↺ Бейне ауыстыру</button>`
           : `<button class="btn-video-link" onclick="replaceFile('${l.id}','video')">+ Бейне қосу</button>`}
         ${l.subject !== 'informatics' ? `<button class="btn-slides btn-worksheet" data-add-worksheet="${l.id}" onclick="addLessonWorksheet('${l.id}')">+ Жұмыс парағы қосу</button><span class="extras-count">${GoTABExtras.worksheets(l.extra_files).length} жұмыс парағы</span>` : ''}
@@ -982,10 +984,9 @@ async function saveLessonReady() {
       const blob = slideSources[i].blob;
       const ext  = pendingSlideBlobs.length ? 'jpg' : manualFiles[i].name.split('.').pop().toLowerCase();
       const path = `grade${grade}/${subject}/lesson${lesson_num}/slides/${slideBatch}_slide_${String(i + 1).padStart(2, '0')}.${ext}`;
-      const { error: e } = await sb.storage.from('lesson-videos').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+      const { error: e,url } = await GoTABUpload.upload('lesson-videos',path,blob);
       if (!e) {
-        const { data: u } = sb.storage.from('lesson-videos').getPublicUrl(path);
-        slideUrls.push(u.publicUrl);
+        slideUrls.push(url);
       } else { prog.textContent = 'Слайд жүктелмеді: ' + e.message; return; }
     }
     if (slideUrls.length) {
@@ -998,10 +999,9 @@ async function saveLessonReady() {
     prog.textContent = 'ҚМЖ суреті жүктелуде...';
     const ext  = qmjThumb.name ? qmjThumb.name.split('.').pop() : 'jpg';
     const path = `grade${grade}/${subject}/lesson${lesson_num}/qmj_thumb_${Date.now()}.${ext}`;
-    const { error: e } = await sb.storage.from('lesson-videos').upload(path, qmjThumb, { upsert: true });
+    const { error: e,url } = await GoTABUpload.upload('lesson-videos',path,qmjThumb);
     if (!e) {
-      const { data: u } = sb.storage.from('lesson-videos').getPublicUrl(path);
-      payload.qmj_thumb_url = u.publicUrl;
+      payload.qmj_thumb_url = url;
     } else { prog.textContent = 'ҚМЖ суреті жүктелмеді: ' + e.message; return; }
   }
 
@@ -1229,9 +1229,7 @@ async function uploadSlidesNow() {
     const ext  = file.name.split('.').pop().toLowerCase();
     const path = `grade${l.grade}/${l.subject}/lesson${l.lesson_num}/slides/${batchTs}_${String(i+1).padStart(2,'0')}.${ext}`;
 
-    const { error } = await sb.storage
-      .from('lesson-videos')
-      .upload(path, file, { upsert: true, contentType: file.type });
+    const { error,url } = await GoTABUpload.upload('lesson-videos',path,file);
 
     if (error) {
       result.className = 'upload-result err';
@@ -1242,8 +1240,7 @@ async function uploadSlidesNow() {
       return;
     }
 
-    const { data: urlData } = sb.storage.from('lesson-videos').getPublicUrl(path);
-    urls.push(urlData.publicUrl);
+    urls.push(url);
     progressBar.style.width = `${Math.round(((i + 1) / pendingSlideFiles.length) * 90)}%`;
   }
 
@@ -1313,6 +1310,17 @@ function handleDrop(e) {
   if (file) handleFileSelect(file);
 }
 
+async function openAdminLessonVideo(id) {
+  const row=allLessons.find(l=>String(l.id)===String(id));
+  if(!row?.video_url)return;
+  const tab=window.open('about:blank','_blank');
+  if(!tab)return;
+  tab.opener=null;
+  const ticket=await GoTABMedia.ticket(row.video_url);
+  const probe=ticket?await fetch(ticket,{method:'HEAD'}).catch(()=>null):null;
+  tab.location.href=probe?.ok?ticket:row.video_url;
+}
+
 async function uploadVideo() {
   const grade     = document.getElementById('upGrade').value;
   const subject   = document.getElementById('upSubject').value;
@@ -1332,13 +1340,11 @@ async function uploadVideo() {
   progressBar.style.width = '10%';
 
   const ext      = pendingFile.name.split('.').pop().toLowerCase();
-  const filename = `grade${grade}/lesson${lessonNum}/video_${Date.now()}.${ext}`;
+  const filename = `grade${grade}/lesson${lessonNum}/video_${Date.now()}_${crypto.randomUUID()}.${ext}`;
 
   progressBar.style.width = '40%';
 
-  const { error } = await sb.storage
-    .from('lesson-videos')
-    .upload(filename, pendingFile, { upsert: true, contentType: pendingFile.type });
+  const { error,url:publicUrl } = await GoTABUpload.upload('lesson-videos',filename,pendingFile);
 
   if (error) {
     progressWrap.style.display = 'none';
@@ -1350,8 +1356,6 @@ async function uploadVideo() {
 
   progressBar.style.width = '70%';
 
-  const { data: urlData } = sb.storage.from('lesson-videos').getPublicUrl(filename);
-  const publicUrl = urlData.publicUrl;
 
   // Supabase materials кестесіндегі жазбаны жаңарту немесе жасау
   const { data: existing } = await sb.from('materials')
@@ -1420,10 +1424,11 @@ function replaceFile(lessonId, type) {
       catch (e) { if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'ҚМЖ ауыстыру'; } alert(e.message); return; }
     }
     const ext  = file.name.split('.').pop();
-    const path = `grade${lesson.grade}/${lesson.subject}/lesson${lesson.lesson_num}/${type}_${Date.now()}.${ext}`;
+    const folder=type==='video'&&Number(lesson.grade)===11&&lesson.subject==='algebra'&&Number(lesson.lesson_num)===16?'grade11/lesson16':`grade${lesson.grade}/${lesson.subject}/lesson${lesson.lesson_num}`;
+    const path = `${folder}/${type}_${Date.now()}_${crypto.randomUUID()}.${ext}`;
 
-    const { error: upErr } = await sb.storage.from('lesson-videos')
-      .upload(path, file, { upsert: true, contentType: file.type });
+    const b2 = type === 'video' ? await GoTABUpload.upload('lesson-videos',path,file) : null;
+    const { error: upErr } = b2 || await sb.storage.from('lesson-videos').upload(path,file,{upsert:true,contentType:file.type});
 
     if (upErr) {
       if (pptxUploaded) await pptxUploaded.discard();
@@ -1433,7 +1438,7 @@ function replaceFile(lessonId, type) {
       return;
     }
 
-    const { data: urlData } = sb.storage.from('lesson-videos').getPublicUrl(path);
+    const urlData = b2 ? {publicUrl:b2.url} : sb.storage.from('lesson-videos').getPublicUrl(path).data;
     const update = {};
     if (type === 'ppt') { update.ppt_url = urlData.publicUrl; update.slides_urls = pptxUploaded.urls; update.ppt_thumb_url = pptxUploaded.urls[0]; }
     else if (type === 'qmj') { update.qmj_url = urlData.publicUrl; update.qmj_thumb_url = qmjUploaded?.url || null; }
@@ -1450,7 +1455,7 @@ function replaceFile(lessonId, type) {
 </script>
 <script src="math-bg.js"></script>
 <script src="payment-report.js?v=20261102"></script>
-<script src="video-download.js?v=20261208-sign"></script><script src="animation-preview-maker.js?v=20261114-auto"></script><script src="animations.js?v=20261206-grade"></script>
+<script src="video-download.js?v=20261208-sign"></script><script src="animation-preview-maker.js?v=20261218-upload"></script><script src="animations.js?v=20261218-upload"></script>
 <script src="admin-outreach.js?v=20261130e"></script>
 <script src="admin-lesson-requests.js?v=20261130"></script>
 <script src="admin-activity.js?v=20261208"></script>

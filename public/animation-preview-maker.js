@@ -11,7 +11,9 @@ window.GoTABPreview = (() => {
   const visible = () => document.hidden ? new Promise(ok => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); ok(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
 
   async function record(item, mime) {
-    const { data, error } = await sb.storage.from('animation-library').createSignedUrl(item.storage_path, 600);
+    const ticket=await window.GoTABMedia?.ticket(window.GoTABMedia.objectUrl('animation-library',item.storage_path));
+    const probe=ticket?await fetch(ticket,{method:'HEAD'}).catch(()=>null):null;
+    const {data,error}=probe?.ok?{data:{signedUrl:ticket}}:await sb.storage.from('animation-library').createSignedUrl(item.storage_path,600);
     if (error || !data?.signedUrl) throw Error('Видеоны ашу мүмкін болмады');
     const v = document.createElement('video');
     v.crossOrigin = 'anonymous'; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = data.signedUrl;
@@ -46,10 +48,10 @@ window.GoTABPreview = (() => {
     let blob = null;
     for (let tries = 0; !blob && tries < 4; tries++) { await visible(); blob = await record(item, mime); }
     if (!blob || blob.size < 1000) throw Error('Превью жазылмады');
-    const base = blob.type, path = item.id + '.' + (base === 'video/mp4' ? 'mp4' : 'webm');
-    const up = await sb.storage.from('animation-previews').upload(path, blob, { contentType: base, upsert: true });
+    const base=blob.type,path=item.id+'_'+crypto.randomUUID()+'.'+(base==='video/mp4'?'mp4':'webm');
+    const up=await GoTABUpload.upload('animation-previews',path,blob);
     if (up.error) throw Error('Превью сақталмады: ' + up.error.message);
-    const url = sb.storage.from('animation-previews').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+    const url=up.url;
     const res = await sb.rpc('set_animation_preview', { p_id: item.id, p_url: url });
     if (res.error) throw Error('Превью тіркелмеді: ' + res.error.message);
     return url;

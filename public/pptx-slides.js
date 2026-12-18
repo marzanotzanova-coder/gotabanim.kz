@@ -197,14 +197,14 @@
       for (let i = 0; i < blobs.length; i++) {
         onProgress(`Слайдтар жүктелуде… ${i + 1}/${blobs.length}`);
         const path = `grade${lesson.grade}/${lesson.subject}/lesson${lesson.lesson_num}/slides/${batch}_${String(i + 1).padStart(3, '0')}.jpg`;
-        const { error } = await sb.storage.from('lesson-videos').upload(path, blobs[i], { contentType: 'image/jpeg', upsert: false });
+        const {error,url}=await GoTABUpload.upload('lesson-videos',path,blobs[i]);
         if (error) throw Error(error.message);
         paths.push(path);
-        urls.push(sb.storage.from('lesson-videos').getPublicUrl(path).data.publicUrl);
+        urls.push(url);
       }
-      return { urls, discard: () => sb.storage.from('lesson-videos').remove(paths) };
+      return {urls,discard:async()=>{}};
     } catch (error) {
-      if (paths.length) await sb.storage.from('lesson-videos').remove(paths);
+      // Never delete stored objects during a failed metadata operation.
       throw error;
     }
   }

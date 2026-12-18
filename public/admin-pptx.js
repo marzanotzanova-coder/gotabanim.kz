@@ -101,10 +101,9 @@ function prepareQmjThumbnail(file) {
 }
 async function uploadQmjThumbnail(lesson, blob) {
   const path = `grade${lesson.grade}/${lesson.subject}/lesson${lesson.lesson_num}/qmj_thumb_${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
-  const bucket = sb.storage.from('lesson-videos');
-  const { error } = await bucket.upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  const {error,url}=await GoTABUpload.upload('lesson-videos',path,blob);
   if (error) throw Error(error.message);
-  return { url: bucket.getPublicUrl(path).data.publicUrl, discard: () => bucket.remove([path]) };
+  return {url,discard:async()=>{}};
 }
 async function generateQmjThumbnail(id) {
   const lesson = allLessons.find(l => l.id === id), button = document.querySelector(`[data-generate-qmj="${id}"]`);

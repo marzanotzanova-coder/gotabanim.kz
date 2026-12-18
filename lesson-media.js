@@ -61,6 +61,19 @@ async function lessonMedia(req,res) {
     const a=asset(req.body?.bucket,req.body?.path);
     if(!a) return reply(res,400,{error:'Invalid file'});
     try {
+      if(a.bucket==='animation-library'||a.bucket==='animation-previews'){
+        const preview=a.bucket==='animation-previews';
+        const endpoint=preview?'/rest/v1/rpc/list_animation_titles':'/rest/v1/animation_library?'+new URLSearchParams({select:'id',storage_path:'eq.'+a.path,limit:'1'});
+        const r=await fetch(SB+endpoint,{headers:{apikey:anon,Authorization:bearer},redirect:'error',signal:AbortSignal.timeout(5500)});
+        if(!r.ok)return reply(res,r.status>=500?503:403,{error:'Cannot read file'});
+        const rows=await r.json();
+        const known=Array.isArray(rows)&&(preview?rows.some(row=>{
+          try{const url=new URL(row.preview_url);return url.origin===SB&&decodeURIComponent(url.pathname)==='/storage/v1/object/public/animation-previews/'+a.path;}
+          catch{return false;}
+        }):rows.length>0);
+        if(!known)return reply(res,403,{error:'Cannot read file'});
+        return reply(res,200,{url:'/api/lesson-media?ticket='+makeTicket(a,secret,now+600)});
+      }
       // Reuse the existing authority. For the large lesson bucket, its
       // policy function can authorize directly without an object still in Storage.
       const lesson=a.bucket==='lesson-videos';
@@ -85,9 +98,11 @@ async function lessonMedia(req,res) {
   if(range && (typeof range!=='string'||!/^bytes=(?:\d{1,15}-\d{0,15}|-\d{1,15})$/.test(range))) return reply(res,416,{error:'Invalid range'});
   try {
     const b2=await authorizeB2(id,key);
-    const upstream=await fetch(b2.origin+'/file/'+BUCKET+'/'+a.bucket+'/'+a.path.split('/').map(enc).join('/'),{
+    const request=prefix=>fetch(b2.origin+'/file/'+BUCKET+'/'+prefix+a.bucket+'/'+a.path.split('/').map(enc).join('/'),{
       method:req.method, headers:{Authorization:b2.token,...(range?{Range:range}:{})},redirect:'error',signal:AbortSignal.timeout(30000)
     });
+    let upstream=await request('');
+    if(upstream.status===404){await upstream.body?.cancel();upstream=await request('uploads-v1/');}
     if(upstream.status===404) return reply(res,404,{error:'Media not copied'});
     if(upstream.status===416) {
       const c=upstream.headers.get('content-range'); if(c)res.setHeader('Content-Range',c);

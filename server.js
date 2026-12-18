@@ -5,6 +5,7 @@ const path = require('path');
 const app = express();
 app.use(express.json());
 app.all('/api/lesson-media', require('./lesson-media').lessonMedia);
+app.post('/api/media-upload', require('./media-upload').uploadTicket);
 app.use(express.static(path.join(__dirname, 'public')));
 
 const DATA_FILE = path.join(__dirname, 'data', 'products.json');
